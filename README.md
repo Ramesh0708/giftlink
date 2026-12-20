@@ -33,9 +33,11 @@ Occasion pages (`/diwali-gift-list` and the other lists linked from the home pag
 
 ## Amazon Associates
 
-Amazon.in buy links that friends see include an Associates `tag`. The default tag is `giftlink0e-21`, so this works with no Netlify setting. Set `AMAZON_ASSOCIATE_TAG` to use a different tag. A blank or invalid value falls back to `giftlink0e-21`. The tag is added when a list is read, and it is not written into the saved wishlist. Amazon.in and `amzn.in` links always get the GiftLink tag.
+Amazon.in buy links include an Associates `tag`. The default tag is `giftlink0e-21`, so this works with no Netlify setting. Set `AMAZON_ASSOCIATE_TAG` to use a different tag. A blank or invalid value falls back to `giftlink0e-21`. GiftLink appends or keeps `tag=giftlink0e-21` when an Amazon.in URL is stored, displayed, or opened, without changing non-Amazon links or duplicating the `tag` parameter. Amazon.in and `amzn.in` links always get the GiftLink tag.
 
-In a function this is read with `Netlify.env.get("AMAZON_ASSOCIATE_TAG")`. Shared lists and the site footer include: “As an Amazon Associate, GiftLink earns from qualifying purchases.”
+The home page has a **Curated Gift Ideas** section with three Amazon.in lists. Those product links use `https://www.amazon.in/dp/<ASIN>?tag=giftlink0e-21` and a “Check price on Amazon” button. GiftLink does not show static Amazon prices on that section.
+
+In a function this is read with `Netlify.env.get("AMAZON_ASSOCIATE_TAG")`. Shared lists, the curated section, and the site footer include: “As an Amazon Associate I earn from qualifying purchases.”
 
 ## Flipkart, CueLinks, and EarnKaro
 

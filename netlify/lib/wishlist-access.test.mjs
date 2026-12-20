@@ -62,6 +62,15 @@ test('reserve stores a token the public payload does not echo inside items', () 
   assert.equal(pub.items[1].mine, true)
 })
 
+test('saved Amazon.in gift links keep the Associates tag', () => {
+  const merged = mergeItems([], [
+    { id: 'a', title: 'Mug', url: 'https://www.amazon.in/dp/B0CHX1W1XY' },
+    { id: 'b', title: 'Saree', url: 'https://www.myntra.com/saree/1' },
+  ])
+  assert.equal(merged[0].url, 'https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21')
+  assert.equal(merged[1].url, 'https://www.myntra.com/saree/1')
+})
+
 test('owner saves do not clear an existing claim', () => {
   const list = sample()
   const merged = mergeItems(list.items, [

@@ -1,3 +1,5 @@
+import { amazonAffiliateUrl, amazonAssociateTag } from './affiliate.mjs'
+
 export class HttpError extends Error {
   constructor(status, message) {
     super(message)
@@ -96,6 +98,7 @@ export function mergeItems(existingItems = [], incomingItems = []) {
     delete rest.mine
     return {
       ...rest,
+      url: rest.url ? amazonAffiliateUrl(rest.url, amazonAssociateTag()) : rest.url,
       reservedBy: prev?.reservedBy ?? null,
       claimToken: prev?.claimToken ?? null,
     }

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { curatedListForSample, curatedSampleItems } from './data/curated-gifts.mjs'
 import { diwaliSampleItems } from './data/diwali-sample.mjs'
 import { landings, withTrailingSlash } from './data/landings.mjs'
 import { templateForOccasion } from './data/occasion-templates.mjs'
@@ -45,8 +46,10 @@ function NewList() {
   const { region, experience } = useRegion()
   useEffect(() => {
     if (!region || !experience) return
-    const sample = params.get('sample') === 'diwali'
-    const template = sample ? templateForOccasion('diwali') : templateForOccasion(params.get('occasion'))
+    const sampleKey = params.get('sample') || ''
+    const curated = curatedListForSample(sampleKey)
+    const sample = sampleKey === 'diwali' || Boolean(curated)
+    const template = sampleKey === 'diwali' ? templateForOccasion('diwali') : templateForOccasion(params.get('occasion'))
     const pending = sessionStorage.getItem('giftlink:creating')
     const existing = pending ? loadList(pending) : null
     if (sample && existing && existing.items.length > 0) {
@@ -67,14 +70,19 @@ function NewList() {
     }
     const ref = params.get('ref') || ''
     const referredBy = /^[a-z0-9]{6,24}$/i.test(ref) ? ref : ''
+    const items = sampleKey === 'diwali'
+      ? diwaliSampleItems(() => uid())
+      : curated
+        ? curatedSampleItems(curated.sample, () => uid())
+        : []
     const list: StoredList = {
       id: shortId(),
       ownerKey: uid(),
       recipient: '',
-      occasion: template?.occasion || (sample ? 'Diwali 2026' : experience.occasion),
-      message: template?.message || defaultNote('', region),
+      occasion: curated?.occasion || template?.occasion || (sampleKey === 'diwali' ? 'Diwali 2026' : experience.occasion),
+      message: curated?.message || template?.message || defaultNote('', region),
       updatedAt: new Date().toISOString(),
-      items: sample ? diwaliSampleItems(() => uid()) : [],
+      items,
       referredBy: referredBy || undefined,
     }
     saveList(list)
@@ -177,8 +185,8 @@ export default function App() {
         {' · '}
         Built by <strong>Ramesh Choudhary</strong>
         <span className="associate">
-          As an Amazon Associate, GiftLink earns from qualifying purchases. Other shop links may also
-          be affiliate links.
+          As an Amazon Associate I earn from qualifying purchases. Other shop links may also be
+          affiliate links.
         </span>
       </footer>
     </div>

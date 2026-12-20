@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { track } from '../lib/track'
+import CuratedGifts from '../components/CuratedGifts'
 import StepPlayer from '../components/StepPlayer'
 import { landings, withTrailingSlash } from '../data/landings.mjs'
 import { occasionBanner } from '../lib/occasions.mjs'
@@ -44,6 +45,12 @@ export default function Home() {
           <p className="meta hero-links">
             <Link to="/diwali-gift-list/">Diwali gift list</Link>
             {' · 8 Nov'}
+            {experience.id === 'india' ? (
+              <>
+                {' · '}
+                <a href="#curated-gift-ideas">Curated Gift Ideas</a>
+              </>
+            ) : null}
           </p>
           <p className="lede">{experience.lede}</p>
         </div>
@@ -90,6 +97,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {experience.id === 'india' ? <CuratedGifts /> : null}
 
       <section className="section">
         <h2>Start from an occasion</h2>

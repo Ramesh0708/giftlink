@@ -44,7 +44,7 @@ export default async (req) => {
       const ownerKey = req.headers.get('x-owner-key') || ''
       if (ownerKey) {
         if (ownerKey !== list.ownerKey) return json(403, { error: 'Wrong edit key' })
-        return json(200, { list: presentList(list, { owner: true }), owner: true })
+        return json(200, { list: tagAffiliateLinks(presentList(list, { owner: true })), owner: true })
       }
       const peek = new URL(req.url).searchParams.has('peek')
       if (!peek) {
@@ -72,7 +72,7 @@ export default async (req) => {
       }
       await store.setJSON(id, list)
       const owner = Boolean(ownerKey) && ownerKey === list.ownerKey
-      return json(200, { list: presentList(list, { owner }), owner })
+      return json(200, { list: tagAffiliateLinks(presentList(list, { owner })), owner })
     }
 
     if (req.method === 'POST' && id && (action === 'reserve' || action === 'unreserve')) {
@@ -86,14 +86,14 @@ export default async (req) => {
         await store.setJSON(id, list)
         await bumpStat('claims')
         return json(200, {
-          list: presentList(list, { tokens }),
+          list: tagAffiliateLinks(presentList(list, { tokens })),
           claimToken,
           itemId: body.itemId,
         })
       }
       unreserve(list, body)
       await store.setJSON(id, list)
-      return json(200, { list: presentList(list, { tokens }) })
+      return json(200, { list: tagAffiliateLinks(presentList(list, { tokens })) })
     }
 
     return json(404, { error: 'Not found' })

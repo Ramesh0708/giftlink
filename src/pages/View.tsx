@@ -7,6 +7,7 @@ import { fetchPublic, reserveItem, unreserveItem } from '../lib/api'
 import { claimTokenFor, claimTokens, forgetClaim, rememberClaim } from '../lib/claims'
 import { envelopeKey, shouldSealEnvelope, themeForOccasion } from '../lib/delight.mjs'
 import { money } from '../lib/format'
+import { AMAZON_ASSOCIATE_DISCLOSURE, outboundRel, tagAmazonInUrl } from '../lib/affiliate'
 import { displayNote } from '../lib/note'
 import { displayPhoto } from '../lib/photos.mjs'
 import { useRegion } from '../lib/region-context'
@@ -354,14 +355,14 @@ export default function View() {
                     {item.url && (
                       <a
                         className="buy-link"
-                        href={item.url}
+                        href={tagAmazonInUrl(item.url)}
                         target="_blank"
-                        rel="noreferrer"
+                        rel={outboundRel(item.url)}
                         onClick={() => {
                           track('buy', { listId: id })
                         }}
                       >
-                        Buy on {store.name}
+                        {item.store === 'amazon' ? 'Check price on Amazon' : `Buy on ${store.name}`}
                       </a>
                     )}
                     {!claimed && (
@@ -393,6 +394,7 @@ export default function View() {
         </>
       )}
 
+      <p className="associate">{AMAZON_ASSOCIATE_DISCLOSURE}</p>
       <OwnListCta id={id} afterClaim={claimedOne} />
       </div>
     </section>
