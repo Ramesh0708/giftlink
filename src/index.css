@@ -806,9 +806,9 @@ footer.credits .occasion-links {
   gap: 12px;
 }
 .curated-product {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  align-content: start;
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -820,7 +820,7 @@ footer.credits .occasion-links {
   font-size: 1.05rem;
   line-height: 1.25;
 }
-.curated-product .buy-link { margin-top: 4px; }
+.curated-product .buy-link { margin-top: auto; padding-top: 4px; }
 .cta-band {
   margin: 28px 0;
   padding: 22px;
