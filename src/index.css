@@ -849,6 +849,34 @@ footer.credits .occasion-links {
   margin: 28px 0;
 }
 .landing-points h2 { font-size: 1.45rem; margin-bottom: 6px; }
+.landing-faq {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 28px;
+}
+.landing-faq h2 { margin-bottom: 4px; }
+.landing-faq h3 { margin: 0 0 6px; font-size: 1.15rem; }
+.sticky-share {
+  position: sticky;
+  bottom: 12px;
+  z-index: 8;
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 248, 238, 0.96);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.sticky-share .btn { width: 100%; justify-content: center; min-height: 48px; }
+body:has(.sticky-share) { padding-bottom: 168px; }
+body:has(.sticky-share) .toast { bottom: 148px; }
+@media (min-width: 841px) {
+  .sticky-share { display: none; }
+  body:has(.sticky-share) { padding-bottom: 0; }
+  body:has(.sticky-share) .toast { bottom: 20px; }
+}
 .associate {
   display: block;
   margin-top: 10px;

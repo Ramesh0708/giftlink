@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { amazonAffiliateUrl, amazonAssociateTag, tagAmazonLinks } from './affiliate.mjs'
+import {
+  affiliateConfig,
+  affiliateUrl,
+  amazonAffiliateUrl,
+  amazonAssociateTag,
+  flipkartAffiliateUrl,
+  tagAffiliateLinks,
+  tagAmazonLinks,
+  wrapCueLinksUrl,
+} from './affiliate.mjs'
 import { needsPublishBanner, needsShareNudge } from './nudge.mjs'
-import { fieldForEvent, normalizeStats, statAmount } from './stats-store.mjs'
+import { applyBump, fieldForEvent, normalizeStats, statAmount } from './stats-store.mjs'
 
 test('an unset associate tag uses the public GiftLink tag', () => {
   const url = 'https://www.amazon.in/dp/B0CHX1W1XY'
@@ -19,7 +28,11 @@ test('amazon.in buy links gain a tag and other shops do not', () => {
   assert.match(tagged, /[?&]tag=giftlink-21/)
   assert.equal(
     amazonAffiliateUrl('https://www.amazon.in/dp/B0CHX1W1XY?tag=already-21', 'giftlink-21'),
-    'https://www.amazon.in/dp/B0CHX1W1XY?tag=already-21',
+    'https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink-21',
+  )
+  assert.match(
+    amazonAffiliateUrl('https://amzn.in/d/abc123', 'giftlink-21'),
+    /tag=giftlink-21/,
   )
   assert.equal(amazonAffiliateUrl('https://www.amazon.com/dp/B0CHX1W1XY', 'giftlink-21'), 'https://www.amazon.com/dp/B0CHX1W1XY')
   assert.equal(
@@ -80,4 +93,28 @@ test('stats keep the original counters and add funnel fields', () => {
   assert.equal(statAmount('items', 99), 50)
   assert.equal(statAmount('published', 5), 1)
   assert.equal(statAmount('opens', '3'), 1)
+  assert.equal(applyBump({ visits: 10, published: 0 }, 'published', 1).published, 1)
+  assert.equal(applyBump({ visits: 10, published: 1 }, 'visits', 1).published, 1)
+})
+
+test('flipkart and network wrappers stay off until ids are configured', () => {
+  const flipkart = 'https://www.flipkart.com/boat/p/itm123?pid=ABC'
+  assert.equal(flipkartAffiliateUrl(flipkart, ''), flipkart)
+  assert.match(flipkartAffiliateUrl(flipkart, 'giftfk'), /affid=giftfk/)
+  assert.equal(
+    wrapCueLinksUrl(flipkart, {}),
+    flipkart,
+  )
+  assert.match(
+    wrapCueLinksUrl(flipkart, { channelId: '12345' }),
+    /^https:\/\/linksredirect.com\/\?cid=12345&source=linkkit&url=/,
+  )
+  const tagged = affiliateUrl('https://www.amazon.in/dp/B0CHX1W1XY', affiliateConfig({}, {}))
+  assert.match(tagged, /tag=giftlink0e-21/)
+  const list = tagAffiliateLinks(
+    { items: [{ url: 'https://www.amazon.in/dp/B0CHX1W1XY' }, { url: flipkart }] },
+    affiliateConfig({}, {}),
+  )
+  assert.match(list.items[0].url, /tag=giftlink0e-21/)
+  assert.equal(list.items[1].url, flipkart)
 })

@@ -1,20 +1,29 @@
 type LandingPoint = { h: string; p: string }
+type LandingFaq = { q: string; a: string }
 
 type LandingPage = {
   path: string
   nav: string
   badge: string
+  startKey: string
   title: string
   description: string
   eyebrow: string
   h1: string
   lede: string
   points: LandingPoint[]
+  faqs?: LandingFaq[]
 }
 
 declare module '*.mjs' {
   export const landings: LandingPage[]
   export function withTrailingSlash(path: string): string
+  export function startWishlistPath(key?: string): string
+  export function templateForOccasion(key?: string | null): {
+    key: string
+    occasion: string
+    message: string
+  } | null
   export function diwaliQuickAdds(makeId?: (index: number) => string): {
     id: string
     title: string

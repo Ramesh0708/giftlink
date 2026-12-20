@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { landings, withTrailingSlash } from '../data/landings.mjs'
+import { startWishlistPath } from '../data/occasion-templates.mjs'
 import { track } from '../lib/track'
 
 export default function Landing() {
@@ -16,8 +17,12 @@ export default function Landing() {
       <p className="hero-actions">
         {page.path === '/diwali-gift-list' ? (
           <>
-            <Link className="btn btn-primary hero-cta" to="/new?item=1" onClick={() => track('add_first')}>
-              Add your first item
+            <Link
+              className="btn btn-primary hero-cta"
+              to={startWishlistPath(page.startKey)}
+              onClick={() => track('add_first')}
+            >
+              Start this wishlist
             </Link>
             <Link className="btn btn-ghost" to="/new?sample=diwali" onClick={() => track('sample')}>
               Start with a sample Diwali list
@@ -25,8 +30,12 @@ export default function Landing() {
           </>
         ) : (
           <>
-            <Link className="btn btn-primary" to="/new">
-              Start a wishlist
+            <Link
+              className="btn btn-primary hero-cta"
+              to={startWishlistPath(page.startKey)}
+              onClick={() => track('add_first')}
+            >
+              Start this wishlist
             </Link>
             <Link className="btn btn-ghost" to="/how-to">
               How to use
@@ -42,11 +51,22 @@ export default function Landing() {
           </section>
         ))}
       </div>
+      {page.faqs?.length ? (
+        <section className="landing-faq">
+          <h2>Questions people ask</h2>
+          {page.faqs.map((faq) => (
+            <article className="card" key={faq.q}>
+              <h3>{faq.q}</h3>
+              <p>{faq.a}</p>
+            </article>
+          ))}
+        </section>
+      ) : null}
       <aside className="cta-band">
-        <h2>Make your own GiftLink</h2>
+        <h2>Create your own free wishlist</h2>
         <p>Add a gift from Amazon, Flipkart, or any other shop. The list goes live, then you share it on WhatsApp.</p>
-        <Link className="btn" to="/new">
-          Make your own GiftLink
+        <Link className="btn" to={startWishlistPath(page.startKey)}>
+          Start this wishlist
         </Link>
       </aside>
       <p className="meta">
@@ -54,7 +74,6 @@ export default function Landing() {
         {' · '}
         {landings
           .filter((item) => item.path !== page.path)
-          .slice(0, 3)
           .map((item, index) => (
             <span key={item.path}>
               {index > 0 ? ' · ' : null}

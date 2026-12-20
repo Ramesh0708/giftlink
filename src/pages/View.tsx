@@ -284,8 +284,6 @@ export default function View() {
         )}
       </div>
 
-      <OwnListCta id={id} afterClaim={false} />
-
       {list.items.length === 0 ? (
         <div className="empty">
           <h2>No gifts on this list yet</h2>
@@ -359,7 +357,9 @@ export default function View() {
                         href={item.url}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={() => track('buy', { listId: id })}
+                        onClick={() => {
+                          track('buy', { listId: id })
+                        }}
                       >
                         Buy on {store.name}
                       </a>
@@ -393,8 +393,7 @@ export default function View() {
         </>
       )}
 
-      {claimedOne && <OwnListCta id={id} afterClaim />}
-      <p className="associate">As an Amazon Associate, GiftLink earns from qualifying purchases.</p>
+      <OwnListCta id={id} afterClaim={claimedOne} />
       </div>
     </section>
   )
@@ -404,14 +403,14 @@ function OwnListCta({ id, afterClaim }: { id: string; afterClaim: boolean }) {
   return (
     <aside className="cta-band">
       <p className="eyebrow">{afterClaim ? 'You claimed a gift' : 'Like this list?'}</p>
-      <h2>Make your own GiftLink</h2>
+      <h2>Create your own free wishlist</h2>
       <p>
         {afterClaim
           ? 'Now share what you want. Add a product link, and send one WhatsApp message of your own.'
-          : 'Build a list of gifts you actually want. It goes live when you add the first one.'}
+          : 'Build a list of gifts you actually want. It goes live when you add the first one, then you share it on WhatsApp.'}
       </p>
-      <Link className="btn" to={`/new?ref=${encodeURIComponent(id)}`}>
-        Make your own GiftLink
+      <Link className="btn" to={`/new?ref=${encodeURIComponent(id)}&item=1`}>
+        Start my free wishlist
       </Link>
     </aside>
   )

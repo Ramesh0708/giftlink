@@ -144,13 +144,6 @@ export default function Home() {
         ) : (
           experience.footer
         )}
-        <nav className="occasion-links" aria-label="Occasion lists">
-          {landings.map((page) => (
-            <Link key={page.path} to={withTrailingSlash(page.path)}>
-              {page.nav}
-            </Link>
-          ))}
-        </nav>
       </footer>
     </>
   )

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { diwaliSampleItems } from './data/diwali-sample.mjs'
-import { landings } from './data/landings.mjs'
+import { landings, withTrailingSlash } from './data/landings.mjs'
+import { templateForOccasion } from './data/occasion-templates.mjs'
 import { track, trackNewList, trackPage } from './lib/track'
 import { hitSite } from './lib/api'
 import { shortId, uid } from './lib/ids'
@@ -45,6 +46,7 @@ function NewList() {
   useEffect(() => {
     if (!region || !experience) return
     const sample = params.get('sample') === 'diwali'
+    const template = sample ? templateForOccasion('diwali') : templateForOccasion(params.get('occasion'))
     const pending = sessionStorage.getItem('giftlink:creating')
     const existing = pending ? loadList(pending) : null
     if (sample && existing && existing.items.length > 0) {
@@ -52,6 +54,14 @@ function NewList() {
       return
     }
     if (!sample && existing && existing.items.length === 0) {
+      if (template) {
+        saveList({
+          ...existing,
+          occasion: template.occasion,
+          message: template.message,
+          updatedAt: new Date().toISOString(),
+        })
+      }
       navigate(`/me/${existing.id}?item=1`, { replace: true })
       return
     }
@@ -61,8 +71,8 @@ function NewList() {
       id: shortId(),
       ownerKey: uid(),
       recipient: '',
-      occasion: sample ? 'Diwali 2026' : experience.occasion,
-      message: defaultNote('', region),
+      occasion: template?.occasion || (sample ? 'Diwali 2026' : experience.occasion),
+      message: template?.message || defaultNote('', region),
       updatedAt: new Date().toISOString(),
       items: sample ? diwaliSampleItems(() => uid()) : [],
       referredBy: referredBy || undefined,
@@ -151,7 +161,11 @@ export default function App() {
       <RegionGate />
       <footer className="site credits">
         <nav className="occasion-links" aria-label="Occasion lists">
-          <Link to="/diwali-gift-list/">Diwali gift list</Link>
+          {landings.map((page) => (
+            <Link key={page.path} to={withTrailingSlash(page.path)}>
+              {page.nav}
+            </Link>
+          ))}
         </nav>
         {visits != null && (
           <>
@@ -162,7 +176,10 @@ export default function App() {
         Idea by <strong>Rishikesh Kunte</strong>
         {' · '}
         Built by <strong>Ramesh Choudhary</strong>
-        <span className="associate">As an Amazon Associate, GiftLink earns from qualifying purchases.</span>
+        <span className="associate">
+          As an Amazon Associate, GiftLink earns from qualifying purchases. Other shop links may also
+          be affiliate links.
+        </span>
       </footer>
     </div>
   )

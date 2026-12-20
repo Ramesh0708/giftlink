@@ -11,6 +11,8 @@ const GA_EVENTS: Record<string, string> = {
   sample: 'sample_diwali',
 }
 
+const SERVER_COUNTED = new Set(['published', 'open', 'claim'])
+
 type Gtag = (...args: unknown[]) => void
 
 declare global {
@@ -35,30 +37,21 @@ export function trackPage(path: string) {
   })
 }
 
-function postStats(event: string, extra: Record<string, string> = {}) {
-  const body = JSON.stringify({ event, ...extra })
-  try {
-    if (navigator.sendBeacon) {
-      const sent = navigator.sendBeacon(
-        '/api/stats',
-        new Blob([body], { type: 'application/json' }),
-      )
-      if (sent) return Promise.resolve()
-    }
-  } catch {
-    /* fall through to fetch */
-  }
+function deliverStats(event: string, extra: Record<string, string> = {}) {
   return fetch('/api/stats', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body,
+    body: JSON.stringify({ event, ...extra }),
     keepalive: true,
-  }).then(() => undefined).catch(() => undefined)
+  })
+    .then(() => undefined)
+    .catch(() => undefined)
 }
 
 export function track(event: string, extra: Record<string, string> = {}) {
   gaEvent(event, extra)
-  postStats(event, extra)
+  if (SERVER_COUNTED.has(event)) return Promise.resolve()
+  return deliverStats(event, extra)
 }
 
 const COUNTED_ITEMS = 'giftlink:counted-items'
@@ -80,19 +73,10 @@ export function trackItems(listId: string, itemIds: string[]) {
       JSON.stringify([...seen, ...fresh.map((id) => `${listId}:${id}`)].slice(-300)),
     )
   } catch {
-    /* the beacon still goes out */
+    /* the request still goes out */
   }
   for (const itemId of fresh) gaEvent('item', { listId, itemId })
-  return postStats('item', { listId, amount: String(fresh.length) })
-}
-
-function deliverStats(event: string, extra: Record<string, string> = {}) {
-  return fetch('/api/stats', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event, ...extra }),
-    keepalive: true,
-  }).then(() => undefined).catch(() => undefined)
+  return deliverStats('item', { listId, amount: String(fresh.length) })
 }
 
 export async function trackNewList(listId: string, itemIds: string[] = []) {

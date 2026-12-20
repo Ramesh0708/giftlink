@@ -1,4 +1,4 @@
-import { getStore } from '@netlify/blobs'
+import { statsBlobStore } from './stores.mjs'
 
 export const EMPTY_STATS = {
   visits: 0,
@@ -57,23 +57,47 @@ export function normalizeStats(raw) {
   return stats
 }
 
+export function applyBump(raw, field, amount = 1) {
+  const stats = normalizeStats(raw)
+  if (!Object.hasOwn(EMPTY_STATS, field)) {
+    throw new Error('Unknown field')
+  }
+  stats[field] = (stats[field] || 0) + amount
+  return stats
+}
+
+function statsStore() {
+  return statsBlobStore()
+}
+
 export async function readStats() {
-  const store = getStore('stats')
+  const store = statsStore()
   return normalizeStats(await store.get('global', { type: 'json' }))
+}
+
+async function writeStats(stats) {
+  const store = statsStore()
+  await store.setJSON('global', stats)
 }
 
 export async function bumpStat(field, amount = 1, onceKey = '') {
   if (!Object.hasOwn(EMPTY_STATS, field)) {
     throw new Error('Unknown field')
   }
-  const store = getStore('stats')
+  const store = statsStore()
   if (onceKey) {
     const key = `once:${field}:${onceKey}`
     if (await store.get(key)) return readStats()
     await store.set(key, '1')
   }
-  const stats = await readStats()
-  stats[field] = (stats[field] || 0) + amount
-  await store.setJSON('global', stats)
-  return stats
+
+  let last = await readStats()
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const next = applyBump(last, field, amount)
+    await writeStats(next)
+    const verify = await readStats()
+    if ((verify[field] || 0) >= next[field]) return verify
+    last = verify
+  }
+  return readStats()
 }
