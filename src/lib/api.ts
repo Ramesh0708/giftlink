@@ -45,11 +45,13 @@ export async function fetchPublic(
   opts?: { peek?: boolean; tokens?: string[] },
 ): Promise<Wishlist> {
   const prefetched = takePrefetch(id, opts?.peek)
-  const res = prefetched
-    ? await prefetched
-    : await fetch(`/api/wishlists/${id}${opts?.peek ? '?peek=1' : ''}`, {
-        headers: claimHeaders(opts?.tokens),
-      })
+  const path = `/api/wishlists/${id}${opts?.peek ? '?peek=1' : ''}`
+  const headers = claimHeaders(opts?.tokens)
+  let res = prefetched ? await prefetched : await fetch(path, { headers })
+  if (res.status === 404) {
+    await new Promise((resolve) => window.setTimeout(resolve, 350))
+    res = await fetch(path, { headers })
+  }
   const data = await parse<{ list: Wishlist }>(res)
   return data.list
 }

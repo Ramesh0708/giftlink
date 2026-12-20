@@ -1,10 +1,10 @@
-import { getStore } from '@netlify/blobs'
 import { renderShareImage } from '../lib/og-card.mjs'
+import { wishlistStore } from '../lib/stores.mjs'
 
 export default async (req) => {
   const id = new URL(req.url).pathname.split('/').filter(Boolean).pop() || ''
   try {
-    const store = getStore('wishlists')
+    const store = wishlistStore()
     const list = id ? await store.get(decodeURIComponent(id), { type: 'json' }) : null
     if (!list) return new Response('Not found', { status: 404 })
     const png = await renderShareImage(list)

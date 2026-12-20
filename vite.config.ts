@@ -169,8 +169,9 @@ function wishlistApi(): Plugin {
           event?: string
           listId?: string
           ref?: string
+          amount?: string
         }
-        const { fieldForEvent } = await statsLib()
+        const { fieldForEvent, statAmount } = await statsLib()
         const { cleanRef } = await import('./netlify/lib/wishlist-access.mjs')
         const field = fieldForEvent(body.event || body.field)
         if (!field) {
@@ -188,7 +189,7 @@ function wishlistApi(): Plugin {
           return true
         }
         const once = field === 'created' && body.listId ? cleanRef(body.listId) : ''
-        send(res, 200, await bumpLocal(field, 1, once))
+        send(res, 200, await bumpLocal(field, statAmount(field, (body as { amount?: string }).amount), once))
         return true
       }
       if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'preview') {
@@ -256,9 +257,9 @@ function wishlistApi(): Plugin {
           await bumpLocal('opens')
         }
         const tokens = access.tokensFromHeader(req.headers['x-claim-tokens'])
-        const { tagAmazonLinks, amazonAssociateTag } = await import('./netlify/lib/affiliate.mjs')
+        const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
         send(res, 200, {
-          list: tagAmazonLinks(access.presentList(list, { tokens }), amazonAssociateTag()),
+          list: tagAffiliateLinks(access.presentList(list, { tokens })),
         })
         return true
       }
@@ -274,9 +275,8 @@ function wishlistApi(): Plugin {
         const list = written.list as List
         if (written.created) {
           await bumpLocal('lists')
-          await bumpLocal('published')
+          await bumpLocal('published', 1, id)
         }
-        if (written.added) await bumpLocal('items', written.added)
         db[id] = list
         saveDb(db)
         const owner = Boolean(ownerKey) && ownerKey === list.ownerKey

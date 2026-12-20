@@ -157,7 +157,19 @@ export default function Editor() {
     }
     setPublishing(true)
     try {
-      const remote = await publishList(next)
+      let remote = null as Awaited<ReturnType<typeof publishList>> | null
+      let lastError: unknown
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          remote = await publishList(next)
+          lastError = null
+          break
+        } catch (err) {
+          lastError = err
+          await new Promise((resolve) => window.setTimeout(resolve, 280 * (attempt + 1)))
+        }
+      }
+      if (!remote) throw lastError instanceof Error ? lastError : new Error('Could not publish yet.')
       const marked = {
         ...next,
         published: true,
@@ -166,7 +178,12 @@ export default function Editor() {
       }
       saveList(marked)
       setList(marked)
-      if (firstPublish) track('published', { listId: next.id })
+      if (firstPublish) {
+        track('published', { listId: next.id })
+        sessionStorage.setItem(`giftlink:nudge-share:${next.id}`, '1')
+        setShareNudge(true)
+        if (!opts.quiet) flash(experience?.publishFlash ?? 'Your list is live. Share it on WhatsApp.')
+      }
       return true
     } catch (err) {
       flash(err instanceof Error ? err.message : 'Could not publish yet.')
@@ -277,9 +294,9 @@ export default function Editor() {
     }
   }
 
-  const suggestions = diwaliQuickAdds().filter(
-    (gift) => !current.items.some((item) => item.url === gift.url),
-  )
+  const suggestions = /diwali/i.test(current.occasion)
+    ? diwaliQuickAdds().filter((gift) => !current.items.some((item) => item.url === gift.url))
+    : []
 
   const amazonLink = (list.links || []).find((l) => l.store === 'amazon')
   const flipkartLink = (list.links || []).find((l) => l.store === 'flipkart')
@@ -302,17 +319,23 @@ export default function Editor() {
           <p className="eyebrow">Your private editor</p>
           <h1>{list.recipient || 'Name this wishlist'}</h1>
           <p className="meta">
-            Friends use {shareUrl} — they never see this edit screen.{' '}
+            {list.published
+              ? `Live for friends at ${shareUrl}. They never see this edit screen.`
+              : `Friends use ${shareUrl} — they never see this edit screen.`}{' '}
             <Link to="/how-to">Need a walkthrough?</Link>
           </p>
         </div>
         <div className="nav-actions">
-          <button className="btn btn-whatsapp" onClick={() => void shareWhatsApp()}>
-            Share on WhatsApp
-          </button>
-          <button className="btn btn-ghost" onClick={() => void copyLink()}>
-            Copy link
-          </button>
+          {!showPublishBanner && list.items.length > 0 && (
+            <>
+              <button className="btn btn-whatsapp" onClick={() => void shareWhatsApp()}>
+                Share on WhatsApp
+              </button>
+              <button className="btn btn-ghost" onClick={() => void copyLink()}>
+                Copy link
+              </button>
+            </>
+          )}
           <button className="btn btn-primary" onClick={() => setModal('new')}>
             Add gift
           </button>
@@ -324,7 +347,7 @@ export default function Editor() {
           <strong>
             {list.items.length === 1 ? 'Your first gift is in.' : `${list.items.length} gifts are ready.`}
           </strong>
-          <p>Publish the list and send it on WhatsApp. Friends open that link and claim a gift.</p>
+          <p>The list is live. Send it on WhatsApp so friends can claim a gift.</p>
           <div className="nav-actions">
             <button
               className="btn btn-whatsapp"
@@ -332,7 +355,7 @@ export default function Editor() {
               disabled={publishing}
               onClick={() => void shareWhatsApp()}
             >
-              Publish & share on WhatsApp
+              Share on WhatsApp
             </button>
             <button className="btn btn-ghost" type="button" disabled={publishing} onClick={() => void copyLink()}>
               Copy link
@@ -382,21 +405,25 @@ export default function Editor() {
             onChange={(e) => persist({ ...list, message: e.target.value }, 'debounced')}
           />
         </label>
-        <div className="share-bar">
-          <p className="meta">
-            {list.items.length
-              ? experience?.liveHint
-              : 'Add a gift and this list goes live on its own. Then share it on WhatsApp.'}
-          </p>
-          <div className="nav-actions">
-            <button className="btn btn-whatsapp" disabled={publishing} onClick={() => void shareWhatsApp()}>
-              Share on WhatsApp
-            </button>
-            <button className="btn btn-ghost" disabled={publishing} onClick={() => void copyLink()}>
-              Copy link
-            </button>
+        {!showPublishBanner && (
+          <div className="share-bar">
+            <p className="meta">
+              {list.items.length
+                ? experience?.liveHint
+                : 'Add a gift and this list goes live on its own. Then share it on WhatsApp.'}
+            </p>
+            {list.items.length > 0 && (
+              <div className="nav-actions">
+                <button className="btn btn-whatsapp" disabled={publishing} onClick={() => void shareWhatsApp()}>
+                  Share on WhatsApp
+                </button>
+                <button className="btn btn-ghost" disabled={publishing} onClick={() => void copyLink()}>
+                  Copy link
+                </button>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
 
       {needsShareNudge(current) && (
@@ -410,27 +437,6 @@ export default function Editor() {
           </button>
         </div>
       )}
-
-      <div className="card owner-link">
-        <strong>Private edit link</strong>
-        <p className="meta">
-          Save this. After a gift is saved, it opens the editor on any phone or computer.
-          Don’t send it to friends — they get the WhatsApp link.
-        </p>
-        <p className="owner-url">{ownerUrl}</p>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyOwnerLink()}>
-          Copy private link
-        </button>
-      </div>
-
-      <div className="card note" style={{ marginBottom: 22 }}>
-        <strong>Do this in order</strong>
-        <ol className="guide-ol">
-          <li>Write your name and occasion above.</li>
-          <li>{experience?.editorAdd}</li>
-          <li>{experience?.editorShare}</li>
-        </ol>
-      </div>
 
       <div className="link-grid">
         <article className="card store-card">
@@ -557,6 +563,27 @@ export default function Editor() {
         </div>
       )}
 
+      <div className="card owner-link">
+        <strong>Private edit link</strong>
+        <p className="meta">
+          Save this. After a gift is saved, it opens the editor on any phone or computer.
+          Don’t send it to friends — they get the WhatsApp link.
+        </p>
+        <p className="owner-url">{ownerUrl}</p>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyOwnerLink()}>
+          Copy private link
+        </button>
+      </div>
+
+      <div className="card note" style={{ marginBottom: 22 }}>
+        <strong>Do this in order</strong>
+        <ol className="guide-ol">
+          <li>Write your name and occasion above.</li>
+          <li>{experience?.editorAdd}</li>
+          <li>{experience?.editorShare}</li>
+        </ol>
+      </div>
+
       <p className="meta" style={{ marginTop: 28 }}>
         <button
           className="btn btn-ghost"
@@ -570,6 +597,22 @@ export default function Editor() {
           Delete from this device
         </button>
       </p>
+
+      {list.items.length > 0 && shareNudge && (
+        <div className="sticky-share">
+          <button
+            className="btn btn-whatsapp"
+            type="button"
+            disabled={publishing}
+            onClick={() => void shareWhatsApp()}
+          >
+            Share on WhatsApp
+          </button>
+          <button className="btn btn-ghost" type="button" disabled={publishing} onClick={() => void copyLink()}>
+            Copy link
+          </button>
+        </div>
+      )}
 
       {connect && (
         <ConnectStore

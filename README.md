@@ -33,6 +33,17 @@ Occasion pages (`/diwali-gift-list` and the other lists linked from the home pag
 
 ## Amazon Associates
 
-Amazon.in buy links that friends see include an Associates `tag`. The default tag is `giftlink0e-21`, so this works with no Netlify setting. Set `AMAZON_ASSOCIATE_TAG` to use a different tag. A blank or invalid value falls back to `giftlink0e-21`. Other shops are left alone. The tag is added when a list is read, and it is not written into the saved wishlist.
+Amazon.in buy links that friends see include an Associates `tag`. The default tag is `giftlink0e-21`, so this works with no Netlify setting. Set `AMAZON_ASSOCIATE_TAG` to use a different tag. A blank or invalid value falls back to `giftlink0e-21`. The tag is added when a list is read, and it is not written into the saved wishlist. Amazon.in and `amzn.in` links always get the GiftLink tag.
 
 In a function this is read with `Netlify.env.get("AMAZON_ASSOCIATE_TAG")`. Shared lists and the site footer include: “As an Amazon Associate, GiftLink earns from qualifying purchases.”
+
+## Flipkart, CueLinks, and EarnKaro
+
+These stay off until you set Netlify environment variables. No code change is required.
+
+- `FLIPKART_AFFILIATE_ID` — adds `affid` to Flipkart and fkrt.it buy links.
+- `CUELINKS_CHANNEL_ID` — wraps outbound buy links with `https://linksredirect.com/?cid=…&source=linkkit&url=…`.
+- `CUELINKS_PUB_ID` — same CueLinks wrap, using `pub_id` when you do not have a channel id.
+- `EARNKARO_ID` plus `EARNKARO_WRAP_TEMPLATE` — wraps buy links only when you also provide the wrap URL. Use `{id}` and `{url}` in the template. EarnKaro Profit Links are normally made in their dashboard, so GiftLink does not guess a wrap URL.
+
+If CueLinks is set, it wraps the already-tagged Amazon or Flipkart URL. Leave CueLinks unset if you want Amazon Associates clicks to go straight to Amazon.in.

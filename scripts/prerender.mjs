@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { landings, withTrailingSlash } from '../src/data/landings.mjs'
+import { startWishlistPath } from '../src/data/occasion-templates.mjs'
 import { sitemapXml } from '../src/data/sitemap.mjs'
 
 const origin = (process.env.URL || 'https://wiishlist.netlify.app').replace(/\/$/, '')
@@ -51,7 +52,7 @@ const home = {
   <p>Share what you actually want</p>
   <h1>Gifts without the awkward guessing.</h1>
   <p><a href="/new?item=1">Add your first item</a> <a href="/new?sample=diwali">Start with a sample Diwali list</a></p>
-  <p><a href="/diwali-gift-list/">Diwali gift list</a></p>
+  <p><a href="/diwali-gift-list/">Diwali gift list</a> · <a href="/wedding-registry-india/">Wedding registry</a> · <a href="/birthday-wishlist/">Birthday wishlist</a></p>
   <p>Build a wishlist from Amazon, Flipkart, Myntra, and anywhere you shop. Add a gift and the list goes live. Share one WhatsApp link, and friends can claim a gift so nobody doubles up.</p>
   <h2>Start from an occasion</h2>
   <p>Diwali is 8 Nov. The other lists work any time of year.</p>
@@ -97,7 +98,7 @@ const howto = {
   <p><a href="/new">Create my wishlist</a> <a href="/">Back home</a></p>
   <footer class="site">
     <nav class="occasion-links" aria-label="Occasion lists">
-      <a href="/diwali-gift-list/">Diwali gift list</a>
+      ${landings.map((page) => `<a href="${withTrailingSlash(page.path)}">${escapeHtml(page.nav)}</a>`).join('\n      ')}
     </nav>
   </footer>
 </main>`,
@@ -118,19 +119,53 @@ function landingBody(page) {
   <p>${escapeHtml(page.lede)}</p>
   <p>${
     page.path === '/diwali-gift-list'
-      ? '<a href="/new?item=1">Add your first item</a> <a href="/new?sample=diwali">Start with a sample Diwali list</a>'
-      : '<a href="/new">Start a wishlist</a>'
+      ? `<a href="${startWishlistPath(page.startKey)}">Start this wishlist</a> <a href="/new?sample=diwali">Start with a sample Diwali list</a>`
+      : `<a href="${startWishlistPath(page.startKey)}">Start this wishlist</a>`
   }</p>
   ${page.points
     .map((point) => `<h2>${escapeHtml(point.h)}</h2>\n  <p>${escapeHtml(point.p)}</p>`)
     .join('\n  ')}
-  <p><a href="/new">Make your own GiftLink</a> <a href="/">GiftLink home</a></p>
+  ${(page.faqs || [])
+    .map((faq) => `<h2>${escapeHtml(faq.q)}</h2>\n  <p>${escapeHtml(faq.a)}</p>`)
+    .join('\n  ')}
+  <p><a href="${startWishlistPath(page.startKey)}">Create your own free wishlist</a> <a href="/">GiftLink home</a></p>
   <footer class="site">
     <nav class="occasion-links" aria-label="Occasion lists">
-      <a href="/diwali-gift-list/">Diwali gift list</a>
+      ${landings.map((item) => `<a href="${withTrailingSlash(item.path)}">${escapeHtml(item.nav)}</a>`).join('\n      ')}
     </nav>
   </footer>
 </main>`
+}
+
+function landingJsonLd(page, origin) {
+  const url = `${origin}${withTrailingSlash(page.path)}`
+  const graph = [
+    {
+      '@type': 'WebPage',
+      name: page.title,
+      description: page.description,
+      url,
+      isPartOf: { '@type': 'WebSite', name: 'GiftLink', url: `${origin}/` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'GiftLink', item: `${origin}/` },
+        { '@type': 'ListItem', position: 2, name: page.nav, item: url },
+      ],
+    },
+  ]
+  if (page.faqs?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: page.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    })
+  }
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`
 }
 
 function replaceTag(html, pattern, next, label) {
@@ -182,6 +217,7 @@ function page(source, spec) {
   if (!html.includes(`property="og:image" content="${origin}/og.jpg"`)) {
     throw new Error('Built HTML is missing an absolute og:image')
   }
+  if (spec.jsonLd) html = html.replace('</head>', `${spec.jsonLd}\n  </head>`)
   html = html.replace('<div id="root"></div>', `<div id="root">${spec.body}</div>`)
   if (!html.includes('<h1>')) throw new Error(`Prerender for ${spec.path} produced empty content`)
   return html
@@ -219,6 +255,7 @@ for (const landing of landings) {
       title: landing.title,
       description: landing.description,
       body: landingBody(landing),
+      jsonLd: landingJsonLd(landing, origin),
     }),
   )
 }
@@ -234,6 +271,9 @@ if (sample) {
   }
   if (!sampleHtml.includes('href="/diwali-gift-list/"')) {
     throw new Error('Prerendered landing page is missing the Diwali gift list link')
+  }
+  if (!sampleHtml.includes('application/ld+json') || !sampleHtml.includes('Start this wishlist')) {
+    throw new Error('Prerendered landing page is missing structured data or the start CTA')
   }
 }
 

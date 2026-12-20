@@ -7,7 +7,13 @@ export default async (req) => {
       return Response.json(await readStats())
     }
     if (req.method === 'POST') {
-      const body = await req.json().catch(() => ({}))
+      const raw = await req.text()
+      let body = {}
+      try {
+        body = raw ? JSON.parse(raw) : {}
+      } catch {
+        body = {}
+      }
       const field = fieldForEvent(body.event || body.field)
       if (!field) return Response.json({ error: 'Unknown event' }, { status: 400 })
       if (field === 'refSignups') {

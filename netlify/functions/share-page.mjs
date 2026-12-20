@@ -1,12 +1,12 @@
-import { getStore } from '@netlify/blobs'
 import { shareCardHtml } from '../lib/share-card.mjs'
+import { wishlistStore } from '../lib/stores.mjs'
 
 export default async (req) => {
   const url = new URL(req.url)
   const id = url.pathname.split('/').filter(Boolean)[1] || ''
   const origin = url.origin
   try {
-    const store = getStore('wishlists')
+    const store = wishlistStore()
     const list = id ? await store.get(id, { type: 'json' }) : null
     const card = shareCardHtml({ origin, id, list })
     return new Response(card.html, {

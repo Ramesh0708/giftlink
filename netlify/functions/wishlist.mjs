@@ -1,6 +1,6 @@
-import { getStore } from '@netlify/blobs'
-import { amazonAssociateTag, tagAmazonLinks } from '../lib/affiliate.mjs'
+import { tagAffiliateLinks } from '../lib/affiliate.mjs'
 import { bumpStat } from '../lib/stats-store.mjs'
+import { wishlistStore } from '../lib/stores.mjs'
 import {
   HttpError,
   nextStoredList,
@@ -35,7 +35,7 @@ export default async (req) => {
   const parts = parsePath(req.url)
   const id = parts[2]
   const action = parts[3]
-  const store = getStore('wishlists')
+  const store = wishlistStore()
 
   try {
     if (req.method === 'GET' && id) {
@@ -53,7 +53,7 @@ export default async (req) => {
         await bumpStat('opens')
       }
       return json(200, {
-        list: tagAmazonLinks(presentList(list, { tokens: claimTokens(req) }), amazonAssociateTag()),
+        list: tagAffiliateLinks(presentList(list, { tokens: claimTokens(req) })),
       })
     }
 
@@ -68,9 +68,8 @@ export default async (req) => {
       const list = written.list
       if (written.created) {
         await bumpStat('lists')
-        await bumpStat('published')
+        await bumpStat('published', 1, id)
       }
-      if (written.added) await bumpStat('items', written.added)
       await store.setJSON(id, list)
       const owner = Boolean(ownerKey) && ownerKey === list.ownerKey
       return json(200, { list: presentList(list, { owner }), owner })
