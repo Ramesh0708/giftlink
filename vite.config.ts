@@ -248,7 +248,8 @@ function wishlistApi(): Plugin {
             send(res, 403, { error: 'Wrong edit key' })
             return true
           }
-          send(res, 200, { list: access.presentList(list, { owner: true }), owner: true })
+          const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
+          send(res, 200, { list: tagAffiliateLinks(access.presentList(list, { owner: true })), owner: true })
           return true
         }
         if (!url.searchParams.has('peek')) {
@@ -280,7 +281,8 @@ function wishlistApi(): Plugin {
         db[id] = list
         saveDb(db)
         const owner = Boolean(ownerKey) && ownerKey === list.ownerKey
-        send(res, 200, { list: access.presentList(list, { owner }), owner })
+        const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
+        send(res, 200, { list: tagAffiliateLinks(access.presentList(list, { owner })), owner })
         return true
       }
 
@@ -304,8 +306,9 @@ function wishlistApi(): Plugin {
           tokens.add(claimToken)
           saveDb(db)
           await bumpLocal('claims')
+          const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
           send(res, 200, {
-            list: access.presentList(list, { tokens }),
+            list: tagAffiliateLinks(access.presentList(list, { tokens })),
             claimToken,
             itemId: body.itemId,
           })
@@ -313,7 +316,8 @@ function wishlistApi(): Plugin {
         }
         access.unreserve(list, body)
         saveDb(db)
-        send(res, 200, { list: access.presentList(list, { tokens }) })
+        const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
+        send(res, 200, { list: tagAffiliateLinks(access.presentList(list, { tokens })) })
         return true
       }
 

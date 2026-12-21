@@ -5,6 +5,7 @@ import { previewUrl } from '../lib/api'
 import { CURRENCIES, currencyFromUrl, money } from '../lib/format'
 import { uid } from '../lib/ids'
 import { MANUAL_FILL, isJunkProductTitle } from '../lib/product'
+import { tagAmazonInUrl } from '../lib/affiliate'
 import { useRegion } from '../lib/region-context'
 
 const empty = (): WishItem => ({
@@ -70,11 +71,12 @@ export default function ItemModal({
   }, [onClose])
 
   function withLink(current: WishItem, url: string): WishItem {
+    const tagged = tagAmazonInUrl(url)
     return {
       ...current,
-      url: current.url || url,
-      currency: currencyFromUrl(url, experience?.currency ?? current.currency),
-      store: storeFromUrl(url),
+      url: tagAmazonInUrl(current.url || tagged),
+      currency: currencyFromUrl(tagged, experience?.currency ?? current.currency),
+      store: storeFromUrl(tagged),
     }
   }
 
@@ -126,6 +128,7 @@ export default function ItemModal({
     }
     onSave({
       ...next,
+      url: next.url ? tagAmazonInUrl(next.url) : next.url,
       store: next.url ? storeFromUrl(next.url) : next.store,
       reservedBy: initial?.reservedBy ?? null,
     })
@@ -152,12 +155,17 @@ export default function ItemModal({
               autoFocus={!initial}
               value={item.url}
               onChange={(e) => set('url', e.target.value)}
-              onBlur={() => void fetchPreview()}
+              onBlur={() => {
+                const tagged = tagAmazonInUrl(itemRef.current.url)
+                if (tagged !== itemRef.current.url) set('url', tagged)
+                void fetchPreview(tagged)
+              }}
               onPaste={(e) => {
                 const pasted = e.clipboardData.getData('text').trim()
                 if (/^https?:\/\//i.test(pasted)) {
-                  set('url', pasted)
-                  window.setTimeout(() => void fetchPreview(pasted), 50)
+                  const tagged = tagAmazonInUrl(pasted)
+                  set('url', tagged)
+                  window.setTimeout(() => void fetchPreview(tagged), 50)
                 }
               }}
               placeholder={experience?.linkPlaceholder ?? 'https://…'}
@@ -165,7 +173,7 @@ export default function ItemModal({
           </label>
           {!initial && suggestions.length > 0 && (
             <div className="suggest">
-              <p className="meta">Or tap a Diwali gift to add it now.</p>
+              <p className="meta">Or tap a suggested gift to add it now.</p>
               <div className="suggest-row">
                 {suggestions.map((gift) => (
                   <button
@@ -175,7 +183,7 @@ export default function ItemModal({
                     onClick={() => onQuickAdd?.(gift)}
                   >
                     <strong>{gift.title}</strong>
-                    <span>{money(gift.price, gift.currency)}</span>
+                    <span>{gift.price != null ? money(gift.price, gift.currency) : 'Check price on Amazon'}</span>
                   </button>
                 ))}
               </div>

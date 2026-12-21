@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   affiliateConfig,
+  affiliateDisclosure,
   affiliateUrl,
   amazonAffiliateUrl,
   amazonAssociateTag,
@@ -45,6 +46,26 @@ test('amazon.in buy links gain a tag and other shops do not', () => {
   )
   assert.match(list.items[0].url, /tag=giftlink-21/)
   assert.equal(list.items[1].url, 'https://www.flipkart.com/x/p/itm1')
+})
+
+test('amazon.in tags are preserved, replaced, and never duplicated', () => {
+  assert.equal(
+    amazonAffiliateUrl('https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21', 'giftlink0e-21'),
+    'https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21',
+  )
+  assert.equal(
+    amazonAffiliateUrl('https://amazon.in/dp/B0CHX1W1XY?tag=old-21&tag=other-21', 'giftlink0e-21'),
+    'https://amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21',
+  )
+  assert.equal(
+    amazonAffiliateUrl('www.amazon.in/dp/B0CHX1W1XY', 'giftlink0e-21'),
+    'https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21',
+  )
+  assert.equal(
+    amazonAffiliateUrl('https://www.myntra.com/mailer/123', 'giftlink0e-21'),
+    'https://www.myntra.com/mailer/123',
+  )
+  assert.equal(affiliateDisclosure(affiliateConfig({}, {})), 'As an Amazon Associate I earn from qualifying purchases.')
 })
 
 test('the share nudge appears only after a day with zero opens', () => {

@@ -785,6 +785,42 @@ footer.credits .occasion-links {
   border-radius: 999px;
   padding: 4px 8px;
 }
+.curated-gifts .associate { margin: 0 0 18px; }
+.curated-lists { display: grid; gap: 18px; }
+.curated-list { display: grid; gap: 16px; }
+.curated-list:hover { transform: none; }
+.curated-list-head {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.curated-list-head h3 {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.curated-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.curated-product {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.curated-product strong {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 560;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+.curated-product .buy-link { margin-top: auto; padding-top: 4px; }
 .cta-band {
   margin: 28px 0;
   padding: 22px;

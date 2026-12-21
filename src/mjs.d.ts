@@ -81,4 +81,81 @@ declare module '*.mjs' {
     list: { published?: boolean; items?: unknown[] } | null | undefined,
     pendingShare?: boolean,
   ): boolean
+  export const DEFAULT_AMAZON_ASSOCIATE_TAG: string
+  export const AMAZON_ASSOCIATE_DISCLOSURE: string
+  export function amazonAffiliateUrl(rawUrl: string, tag: string): string
+  export function isAmazonIndiaUrl(rawUrl: string): boolean
+  export const AMAZON_PRICE_CTA: string
+  export const AMAZON_LINK_REL: string
+  export function amazonProductUrl(asin: string): string
+  export const curatedGiftLists: {
+    id: string
+    sample: string
+    title: string
+    badge: string
+    occasion: string
+    message: string
+    lede: string
+    occasions: string[]
+    gifts: {
+      title: string
+      asin: string
+      url: string
+      why: string
+      rating: number
+    }[]
+  }[]
+  export function curatedListForSample(sample?: string | null): {
+    id: string
+    sample: string
+    title: string
+    badge: string
+    occasion: string
+    message: string
+    lede: string
+    occasions: string[]
+    gifts: {
+      title: string
+      asin: string
+      url: string
+      why: string
+      rating: number
+    }[]
+  } | null
+  export function curatedListForOccasion(occasion?: string | null): {
+    id: string
+    sample: string
+    title: string
+    gifts: { title: string; asin: string; url: string; why: string; rating: number }[]
+  } | null
+  export function curatedSampleItems(
+    sample: string,
+    makeId?: (index: number) => string,
+  ): {
+    id: string
+    title: string
+    url: string
+    image: string
+    price: null
+    currency: 'INR'
+    store: 'amazon'
+    notes: string
+    priority: 'love' | 'want' | 'nice'
+    reservedBy: null
+  }[]
+  export function curatedQuickAdds(
+    occasion: string,
+    makeId?: (index: number) => string,
+  ): {
+    id: string
+    title: string
+    url: string
+    image: string
+    price: null
+    currency: 'INR'
+    store: 'amazon'
+    notes: string
+    priority: 'love' | 'want' | 'nice'
+    reservedBy: null
+  }[]
 }

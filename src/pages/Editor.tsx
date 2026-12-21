@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ConnectStore from '../components/ConnectStore'
 import ItemModal from '../components/ItemModal'
+import { curatedQuickAdds } from '../data/curated-gifts.mjs'
 import { diwaliQuickAdds } from '../data/diwali-sample.mjs'
 import { isDefaultOccasion } from '../data/regions'
 import { storeMeta } from '../data/stores'
@@ -13,6 +14,7 @@ import { useRegion } from '../lib/region-context'
 import { needsPublishBanner, needsShareNudge } from '../../netlify/lib/nudge.mjs'
 import { ownerEditUrl, ownerKeyFromHash, publicShareUrl, shareCopy, whatsappShareUrl } from '../lib/share'
 import { track, trackItems } from '../lib/track'
+import { tagAmazonInUrl } from '../lib/affiliate'
 import { loadList, removeList, saveList } from '../lib/storage'
 import type { StoredList, StoreLink, WishItem } from '../types'
 
@@ -271,8 +273,8 @@ export default function Editor() {
   }
 
   function importFromStore(items: WishItem[], link: StoreLink) {
-    const seen = new Set(current.items.map((i) => i.url).filter(Boolean))
-    const fresh = items.filter((i) => !i.url || !seen.has(i.url))
+    const seen = new Set(current.items.map((i) => tagAmazonInUrl(i.url)).filter(Boolean))
+    const fresh = items.filter((i) => !i.url || !seen.has(tagAmazonInUrl(i.url)))
     const links = [
       link,
       ...(current.links || []).filter((l) => l.store !== link.store),
@@ -296,7 +298,9 @@ export default function Editor() {
 
   const suggestions = /diwali/i.test(current.occasion)
     ? diwaliQuickAdds().filter((gift) => !current.items.some((item) => item.url === gift.url))
-    : []
+    : curatedQuickAdds(current.occasion).filter(
+        (gift) => !current.items.some((item) => item.url === gift.url),
+      )
 
   const amazonLink = (list.links || []).find((l) => l.store === 'amazon')
   const flipkartLink = (list.links || []).find((l) => l.store === 'flipkart')
@@ -477,7 +481,11 @@ export default function Editor() {
           <p>{experience?.emptyBody}</p>
           {suggestions.length > 0 && (
             <div className="suggest">
-              <p className="meta">Or tap a Diwali gift to add it now.</p>
+              <p className="meta">
+                {/diwali/i.test(current.occasion)
+                  ? 'Or tap a Diwali gift to add it now.'
+                  : 'Or tap a curated Amazon.in gift to add it now.'}
+              </p>
               <div className="suggest-row">
                 {suggestions.map((gift) => (
                   <button
@@ -487,7 +495,7 @@ export default function Editor() {
                     onClick={() => addSuggestion(gift)}
                   >
                     <strong>{gift.title}</strong>
-                    <span>{money(gift.price, gift.currency)}</span>
+                    <span>{gift.price != null ? money(gift.price, gift.currency) : 'Check price on Amazon'}</span>
                   </button>
                 ))}
               </div>

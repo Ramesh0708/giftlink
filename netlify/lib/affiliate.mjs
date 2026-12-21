@@ -37,8 +37,26 @@ function hostnameOf(rawUrl) {
   }
 }
 
+function parseHttpUrl(rawUrl) {
+  const value = String(rawUrl || '').trim()
+  if (!value) return null
+  try {
+    return new URL(value)
+  } catch {
+    if (/^(?:www\.)?(?:amazon\.in|amzn\.in)\b/i.test(value)) {
+      try {
+        return new URL(`https://${value}`)
+      } catch {
+        return null
+      }
+    }
+    return null
+  }
+}
+
 export function isAmazonIndiaUrl(rawUrl) {
-  const host = hostnameOf(rawUrl)
+  const parsed = parseHttpUrl(rawUrl)
+  const host = parsed ? parsed.hostname.toLowerCase() : hostnameOf(rawUrl)
   return host === 'amazon.in' || host.endsWith('.amazon.in') || host === 'amzn.in' || host.endsWith('.amzn.in')
 }
 
@@ -56,14 +74,14 @@ export function isFlipkartUrl(rawUrl) {
 
 export function amazonAffiliateUrl(rawUrl, tag) {
   if (!tag) return rawUrl || ''
-  try {
-    const url = new URL(rawUrl)
-    if (!isAmazonIndiaUrl(url.toString())) return rawUrl
-    url.searchParams.set('tag', tag)
-    return url.toString()
-  } catch {
-    return rawUrl || ''
-  }
+  const url = parseHttpUrl(rawUrl)
+  if (!url) return rawUrl || ''
+  if (!isAmazonIndiaUrl(url.toString())) return rawUrl || ''
+  const tags = url.searchParams.getAll('tag')
+  if (tags.length === 1 && tags[0] === tag) return url.toString()
+  url.searchParams.delete('tag')
+  url.searchParams.set('tag', tag)
+  return url.toString()
 }
 
 export function flipkartAffiliateUrl(rawUrl, affiliateId) {
@@ -162,6 +180,8 @@ export function tagAffiliateLinks(list, config = affiliateConfig()) {
   }
 }
 
+export const AMAZON_ASSOCIATE_DISCLOSURE = 'As an Amazon Associate I earn from qualifying purchases.'
+
 export function affiliateDisclosure(config = affiliateConfig()) {
   const extra = Boolean(
     config.flipkartAffiliateId ||
@@ -170,7 +190,7 @@ export function affiliateDisclosure(config = affiliateConfig()) {
       (config.earnkaroId && config.earnkaroWrapTemplate),
   )
   if (extra) {
-    return 'As an Amazon Associate, GiftLink earns from qualifying purchases. Other shop links may also be affiliate links.'
+    return `${AMAZON_ASSOCIATE_DISCLOSURE} Other shop links may also be affiliate links.`
   }
-  return 'As an Amazon Associate, GiftLink earns from qualifying purchases.'
+  return AMAZON_ASSOCIATE_DISCLOSURE
 }

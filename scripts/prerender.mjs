@@ -1,8 +1,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import {
+  AMAZON_LINK_REL,
+  AMAZON_PRICE_CTA,
+  curatedGiftLists,
+} from '../src/data/curated-gifts.mjs'
 import { landings, withTrailingSlash } from '../src/data/landings.mjs'
 import { startWishlistPath } from '../src/data/occasion-templates.mjs'
 import { sitemapXml } from '../src/data/sitemap.mjs'
+import { AMAZON_ASSOCIATE_DISCLOSURE } from '../netlify/lib/affiliate.mjs'
 
 const origin = (process.env.URL || 'https://wiishlist.netlify.app').replace(/\/$/, '')
 const dist = path.resolve('dist')
@@ -52,8 +58,22 @@ const home = {
   <p>Share what you actually want</p>
   <h1>Gifts without the awkward guessing.</h1>
   <p><a href="/new?item=1">Add your first item</a> <a href="/new?sample=diwali">Start with a sample Diwali list</a></p>
-  <p><a href="/diwali-gift-list/">Diwali gift list</a> · <a href="/wedding-registry-india/">Wedding registry</a> · <a href="/birthday-wishlist/">Birthday wishlist</a></p>
+  <p><a href="/diwali-gift-list/">Diwali gift list</a> · <a href="/wedding-registry-india/">Wedding registry</a> · <a href="/birthday-wishlist/">Birthday wishlist</a> · <a href="#curated-gift-ideas">Curated Gift Ideas</a></p>
   <p>Build a wishlist from Amazon, Flipkart, Myntra, and anywhere you shop. Add a gift and the list goes live. Share one WhatsApp link, and friends can claim a gift so nobody doubles up.</p>
+  <h2 id="curated-gift-ideas">Curated Gift Ideas</h2>
+  <p>Three Amazon.in gift lists for Secret Santa, housewarmings, and desks. Open a product to check the live price, or start a wishlist from the list.</p>
+  <p>${escapeHtml(AMAZON_ASSOCIATE_DISCLOSURE)}</p>
+  ${curatedGiftLists
+    .map((list) => {
+      const products = list.gifts
+        .map(
+          (gift) =>
+            `<article class="curated-product"><p class="item-store">Amazon.in</p><strong>${escapeHtml(gift.title)}</strong><p>${escapeHtml(gift.why)}</p><a href="${escapeHtml(gift.url)}" target="_blank" rel="${AMAZON_LINK_REL}">${escapeHtml(AMAZON_PRICE_CTA)}</a></article>`,
+        )
+        .join('\n    ')
+      return `<article class="card curated-list"><h3>${escapeHtml(list.title)}</h3><p>${escapeHtml(list.lede)}</p><p><a href="/new?sample=${escapeHtml(list.sample)}">Use this list</a></p>${products}</article>`
+    })
+    .join('\n  ')}
   <h2>Start from an occasion</h2>
   <p>Diwali is 8 Nov. The other lists work any time of year.</p>
   <div class="idea-grid">
@@ -226,6 +246,21 @@ function page(source, spec) {
 const homeHtml = page(template, home)
 if (!homeHtml.includes('href="/new?item=1"') || !homeHtml.includes('href="/new?sample=diwali"')) {
   throw new Error('Prerendered home is missing the first-item calls to action')
+}
+if (!homeHtml.includes('Curated Gift Ideas') || !homeHtml.includes('tag=giftlink0e-21') || !homeHtml.includes('Check price on Amazon')) {
+  throw new Error('Prerendered home is missing the curated Amazon.in gift lists')
+}
+if (!homeHtml.includes('As an Amazon Associate I earn from qualifying purchases.')) {
+  throw new Error('Prerendered home is missing the Amazon Associates disclosure')
+}
+{
+  const curatedHtml = homeHtml.slice(
+    homeHtml.indexOf('Curated Gift Ideas'),
+    homeHtml.indexOf('Start from an occasion'),
+  )
+  if (/₹\s*(675|312|880|510|339|352|499|489|430|999|795|1,?699)\b/.test(curatedHtml)) {
+    throw new Error('Prerendered curated gifts must not show static INR prices')
+  }
 }
 const homeDiwaliLinks = homeHtml.match(/href="\/diwali-gift-list\/"/g) || []
 if (homeDiwaliLinks.length < 3) {

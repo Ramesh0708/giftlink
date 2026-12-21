@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { importWishlist, type ImportedItem } from '../lib/api'
 import { currencyFromUrl, money } from '../lib/format'
 import { uid } from '../lib/ids'
+import { tagAmazonInUrl } from '../lib/affiliate'
 import { useRegion } from '../lib/region-context'
 import type { StoreId, StoreLink, WishItem } from '../types'
 
@@ -70,7 +71,7 @@ export default function ConnectStore({
       if (data.sourceUrl && !url) setUrl(data.sourceUrl)
       const next: Record<string, boolean> = {}
       for (const item of data.items) {
-        next[item.key] = !alreadyUrls.includes(item.url)
+        next[item.key] = !alreadyUrls.includes(tagAmazonInUrl(item.url))
       }
       setPicked(next)
     } catch (err) {
@@ -88,7 +89,7 @@ export default function ConnectStore({
     const items: WishItem[] = selected.map((item) => ({
       id: uid(),
       title: item.title,
-      url: item.url,
+      url: tagAmazonInUrl(item.url),
       image: item.image || '',
       price: item.price,
       currency: currencyFromUrl(item.url, fallbackCurrency),
