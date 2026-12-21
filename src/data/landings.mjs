@@ -239,7 +239,7 @@ export const landings = [
       },
       {
         h: 'Friends buy on Amazon',
-        p: 'The public list has a buy link for each gift. Amazon.in links include the GiftLink Associates tag when the gift is saved, shown, and opened.',
+        p: 'The public list has a buy link for each gift. Friends open Amazon.in from that page and buy there.',
       },
     ],
     faqs: [

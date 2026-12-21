@@ -37,7 +37,7 @@ Amazon.in buy links include an Associates `tag`. The default tag is `giftlink0e-
 
 The home page has a **Curated Gift Ideas** section with three Amazon.in lists. Those product links use `https://www.amazon.in/dp/<ASIN>?tag=giftlink0e-21` and a “Check price on Amazon” button. GiftLink does not show static Amazon prices on that section.
 
-In a function this is read with `Netlify.env.get("AMAZON_ASSOCIATE_TAG")`. Shared lists, the curated section, and the site footer include: “As an Amazon Associate I earn from qualifying purchases.”
+In a function this is read with `Netlify.env.get("AMAZON_ASSOCIATE_TAG")`. The tag stays on the outbound Amazon.in `href` values; it is not shown as page copy.
 
 ## Flipkart, CueLinks, and EarnKaro
 

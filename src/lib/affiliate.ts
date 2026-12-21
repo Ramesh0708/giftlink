@@ -1,13 +1,13 @@
 import {
-  AMAZON_ASSOCIATE_DISCLOSURE,
   DEFAULT_AMAZON_ASSOCIATE_TAG,
   amazonAffiliateUrl,
+  displayProductUrl,
   isAmazonIndiaUrl,
 } from '../../netlify/lib/affiliate.mjs'
 
 export const AMAZON_ASSOCIATE_TAG = DEFAULT_AMAZON_ASSOCIATE_TAG
 export const AMAZON_LINK_REL = 'noopener noreferrer sponsored'
-export { AMAZON_ASSOCIATE_DISCLOSURE, isAmazonIndiaUrl }
+export { displayProductUrl, isAmazonIndiaUrl }
 
 export function tagAmazonInUrl(url: string) {
   if (!url) return url

@@ -7,7 +7,7 @@ import { fetchPublic, reserveItem, unreserveItem } from '../lib/api'
 import { claimTokenFor, claimTokens, forgetClaim, rememberClaim } from '../lib/claims'
 import { envelopeKey, shouldSealEnvelope, themeForOccasion } from '../lib/delight.mjs'
 import { money } from '../lib/format'
-import { AMAZON_ASSOCIATE_DISCLOSURE, outboundRel, tagAmazonInUrl } from '../lib/affiliate'
+import { outboundRel, tagAmazonInUrl } from '../lib/affiliate'
 import { displayNote } from '../lib/note'
 import { displayPhoto } from '../lib/photos.mjs'
 import { useRegion } from '../lib/region-context'
@@ -394,7 +394,6 @@ export default function View() {
         </>
       )}
 
-      <p className="associate">{AMAZON_ASSOCIATE_DISCLOSURE}</p>
       <OwnListCta id={id} afterClaim={claimedOne} />
       </div>
     </section>

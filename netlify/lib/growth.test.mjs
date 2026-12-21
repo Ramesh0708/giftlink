@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   affiliateConfig,
-  affiliateDisclosure,
   affiliateUrl,
   amazonAffiliateUrl,
   amazonAssociateTag,
+  displayProductUrl,
   flipkartAffiliateUrl,
   tagAffiliateLinks,
   tagAmazonLinks,
@@ -65,7 +65,18 @@ test('amazon.in tags are preserved, replaced, and never duplicated', () => {
     amazonAffiliateUrl('https://www.myntra.com/mailer/123', 'giftlink0e-21'),
     'https://www.myntra.com/mailer/123',
   )
-  assert.equal(affiliateDisclosure(affiliateConfig({}, {})), 'As an Amazon Associate I earn from qualifying purchases.')
+  assert.equal(
+    displayProductUrl('https://www.amazon.in/dp/B0CHX1W1XY?tag=giftlink0e-21'),
+    'https://www.amazon.in/dp/B0CHX1W1XY',
+  )
+  assert.equal(
+    displayProductUrl('https://www.amazon.in/dp/B0CHX1W1XY?ref=sr&tag=giftlink0e-21'),
+    'https://www.amazon.in/dp/B0CHX1W1XY?ref=sr',
+  )
+  assert.equal(
+    displayProductUrl('https://www.flipkart.com/boat/p/itm123'),
+    'https://www.flipkart.com/boat/p/itm123',
+  )
 })
 
 test('the share nudge appears only after a day with zero opens', () => {

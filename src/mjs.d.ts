@@ -82,8 +82,8 @@ declare module '*.mjs' {
     pendingShare?: boolean,
   ): boolean
   export const DEFAULT_AMAZON_ASSOCIATE_TAG: string
-  export const AMAZON_ASSOCIATE_DISCLOSURE: string
   export function amazonAffiliateUrl(rawUrl: string, tag: string): string
+  export function displayProductUrl(rawUrl: string): string
   export function isAmazonIndiaUrl(rawUrl: string): boolean
   export const AMAZON_PRICE_CTA: string
   export const AMAZON_LINK_REL: string
