@@ -84,6 +84,14 @@ export function amazonAffiliateUrl(rawUrl, tag) {
   return url.toString()
 }
 
+export function displayProductUrl(rawUrl) {
+  if (!rawUrl || !isAmazonIndiaUrl(rawUrl)) return rawUrl || ''
+  const url = parseHttpUrl(rawUrl)
+  if (!url) return rawUrl
+  url.searchParams.delete('tag')
+  return url.toString()
+}
+
 export function flipkartAffiliateUrl(rawUrl, affiliateId) {
   if (!affiliateId) return rawUrl || ''
   try {
@@ -180,17 +188,3 @@ export function tagAffiliateLinks(list, config = affiliateConfig()) {
   }
 }
 
-export const AMAZON_ASSOCIATE_DISCLOSURE = 'As an Amazon Associate I earn from qualifying purchases.'
-
-export function affiliateDisclosure(config = affiliateConfig()) {
-  const extra = Boolean(
-    config.flipkartAffiliateId ||
-      config.cuelinksChannelId ||
-      config.cuelinksPubId ||
-      (config.earnkaroId && config.earnkaroWrapTemplate),
-  )
-  if (extra) {
-    return `${AMAZON_ASSOCIATE_DISCLOSURE} Other shop links may also be affiliate links.`
-  }
-  return AMAZON_ASSOCIATE_DISCLOSURE
-}

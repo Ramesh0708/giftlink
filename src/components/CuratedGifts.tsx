@@ -4,7 +4,6 @@ import {
   AMAZON_PRICE_CTA,
   curatedGiftLists,
 } from '../data/curated-gifts.mjs'
-import { AMAZON_ASSOCIATE_DISCLOSURE } from '../lib/affiliate'
 
 export default function CuratedGifts({
   heading = 'Curated Gift Ideas',
@@ -18,7 +17,6 @@ export default function CuratedGifts({
         Three Amazon.in gift lists for Secret Santa, housewarmings, and desks. Open a product to
         check the live price, or start a wishlist from the list.
       </p>
-      <p className="associate">{AMAZON_ASSOCIATE_DISCLOSURE}</p>
       <div className="curated-lists">
         {curatedGiftLists.map((list) => (
           <article className="card curated-list" key={list.id}>

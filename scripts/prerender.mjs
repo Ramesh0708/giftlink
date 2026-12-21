@@ -8,7 +8,6 @@ import {
 import { landings, withTrailingSlash } from '../src/data/landings.mjs'
 import { startWishlistPath } from '../src/data/occasion-templates.mjs'
 import { sitemapXml } from '../src/data/sitemap.mjs'
-import { AMAZON_ASSOCIATE_DISCLOSURE } from '../netlify/lib/affiliate.mjs'
 
 const origin = (process.env.URL || 'https://wiishlist.netlify.app').replace(/\/$/, '')
 const dist = path.resolve('dist')
@@ -62,7 +61,6 @@ const home = {
   <p>Build a wishlist from Amazon, Flipkart, Myntra, and anywhere you shop. Add a gift and the list goes live. Share one WhatsApp link, and friends can claim a gift so nobody doubles up.</p>
   <h2 id="curated-gift-ideas">Curated Gift Ideas</h2>
   <p>Three Amazon.in gift lists for Secret Santa, housewarmings, and desks. Open a product to check the live price, or start a wishlist from the list.</p>
-  <p>${escapeHtml(AMAZON_ASSOCIATE_DISCLOSURE)}</p>
   ${curatedGiftLists
     .map((list) => {
       const products = list.gifts
@@ -250,8 +248,11 @@ if (!homeHtml.includes('href="/new?item=1"') || !homeHtml.includes('href="/new?s
 if (!homeHtml.includes('Curated Gift Ideas') || !homeHtml.includes('tag=giftlink0e-21') || !homeHtml.includes('Check price on Amazon')) {
   throw new Error('Prerendered home is missing the curated Amazon.in gift lists')
 }
-if (!homeHtml.includes('As an Amazon Associate I earn from qualifying purchases.')) {
-  throw new Error('Prerendered home is missing the Amazon Associates disclosure')
+if (
+  homeHtml.includes('As an Amazon Associate I earn from qualifying purchases.') ||
+  homeHtml.includes('Other shop links may also be affiliate links.')
+) {
+  throw new Error('Prerendered home still shows affiliate disclosure text')
 }
 {
   const curatedHtml = homeHtml.slice(
@@ -309,6 +310,17 @@ if (sample) {
   }
   if (!sampleHtml.includes('application/ld+json') || !sampleHtml.includes('Start this wishlist')) {
     throw new Error('Prerendered landing page is missing structured data or the start CTA')
+  }
+}
+
+const amazonLanding = path.join(dist, 'share-amazon-wishlist', 'index.html')
+if (fs.existsSync(amazonLanding)) {
+  const amazonHtml = fs.readFileSync(amazonLanding, 'utf8')
+  if (
+    amazonHtml.includes('GiftLink Associates tag') ||
+    amazonHtml.includes('As an Amazon Associate I earn from qualifying purchases.')
+  ) {
+    throw new Error('Prerendered Amazon landing page still shows affiliate tag copy')
   }
 }
 

@@ -5,7 +5,7 @@ import { previewUrl } from '../lib/api'
 import { CURRENCIES, currencyFromUrl, money } from '../lib/format'
 import { uid } from '../lib/ids'
 import { MANUAL_FILL, isJunkProductTitle } from '../lib/product'
-import { tagAmazonInUrl } from '../lib/affiliate'
+import { displayProductUrl, tagAmazonInUrl } from '../lib/affiliate'
 import { useRegion } from '../lib/region-context'
 
 const empty = (): WishItem => ({
@@ -153,7 +153,7 @@ export default function ItemModal({
             <input
               ref={linkRef}
               autoFocus={!initial}
-              value={item.url}
+              value={displayProductUrl(item.url)}
               onChange={(e) => set('url', e.target.value)}
               onBlur={() => {
                 const tagged = tagAmazonInUrl(itemRef.current.url)

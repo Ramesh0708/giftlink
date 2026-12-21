@@ -184,10 +184,6 @@ export default function App() {
         Idea by <strong>Rishikesh Kunte</strong>
         {' · '}
         Built by <strong>Ramesh Choudhary</strong>
-        <span className="associate">
-          As an Amazon Associate I earn from qualifying purchases. Other shop links may also be
-          affiliate links.
-        </span>
       </footer>
     </div>
   )
