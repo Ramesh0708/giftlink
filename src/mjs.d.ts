@@ -16,6 +16,12 @@ type LandingPage = {
 }
 
 declare module '*.mjs' {
+  export const HOME_TITLE: string
+  export const HOME_DESCRIPTION: string
+  export const HOME_EYEBROW: string
+  export const HOME_H1: string
+  export const HOME_LEDE: string
+  export const homeFaqs: LandingFaq[]
   export const landings: LandingPage[]
   export function withTrailingSlash(path: string): string
   export function startWishlistPath(key?: string): string
