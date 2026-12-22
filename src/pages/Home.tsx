@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { track } from '../lib/track'
 import CuratedGifts from '../components/CuratedGifts'
 import StepPlayer from '../components/StepPlayer'
+import { HOME_EYEBROW, HOME_H1, homeFaqs } from '../data/home-seo.mjs'
 import { landings, withTrailingSlash } from '../data/landings.mjs'
 import { occasionBanner } from '../lib/occasions.mjs'
 import { displayPhoto } from '../lib/photos.mjs'
@@ -32,8 +33,8 @@ export default function Home() {
       ) : null}
       <section className="hero">
         <div>
-          <p className="eyebrow">Share what you actually want</p>
-          <h1>Gifts without the awkward guessing.</h1>
+          <p className="eyebrow">{HOME_EYEBROW}</p>
+          <h1>{HOME_H1}</h1>
           <p className="hero-actions">
             <Link className="btn btn-primary hero-cta" to="/new?item=1" onClick={() => track('add_first')}>
               Add your first item
@@ -81,6 +82,16 @@ export default function Home() {
       <section className="section">
         <h2>How it works</h2>
         <StepPlayer steps={experience.steps} />
+      </section>
+
+      <section className="section landing-faq" id="faq">
+        <h2>Questions people ask</h2>
+        {homeFaqs.map((faq) => (
+          <article className="card" key={faq.q}>
+            <h3>{faq.q}</h3>
+            <p>{faq.a}</p>
+          </article>
+        ))}
       </section>
 
       <section className="section">

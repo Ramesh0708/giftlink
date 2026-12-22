@@ -5,6 +5,14 @@ import {
   AMAZON_PRICE_CTA,
   curatedGiftLists,
 } from '../src/data/curated-gifts.mjs'
+import {
+  HOME_DESCRIPTION,
+  HOME_EYEBROW,
+  HOME_H1,
+  HOME_LEDE,
+  HOME_TITLE,
+  homeFaqs,
+} from '../src/data/home-seo.mjs'
 import { landings, withTrailingSlash } from '../src/data/landings.mjs'
 import { startWishlistPath } from '../src/data/occasion-templates.mjs'
 import { sitemapXml } from '../src/data/sitemap.mjs'
@@ -48,17 +56,45 @@ if (!template.includes('G-EP4MKTGEZ4') || !template.includes('googletagmanager.c
   throw new Error('Built HTML is missing Google Analytics')
 }
 
+function homeJsonLd(origin) {
+  const url = `${origin}/`
+  const graph = [
+    {
+      '@type': 'WebSite',
+      name: 'GiftLink',
+      url,
+      description: HOME_DESCRIPTION,
+    },
+    {
+      '@type': 'WebPage',
+      name: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      url,
+      isPartOf: { '@type': 'WebSite', name: 'GiftLink', url },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: homeFaqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    },
+  ]
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`
+}
+
 const home = {
   path: '/',
-  title: 'GiftLink — gifts without the guessing',
-  description:
-    'GiftLink is a shareable wishlist so your people can gift what you actually want — from Amazon, Flipkart, and anywhere you shop.',
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  jsonLd: homeJsonLd(origin),
   body: `<main>
-  <p>Share what you actually want</p>
-  <h1>Gifts without the awkward guessing.</h1>
+  <p>${escapeHtml(HOME_EYEBROW)}</p>
+  <h1>${escapeHtml(HOME_H1)}</h1>
   <p><a href="/new?item=1">Add your first item</a> <a href="/new?sample=diwali">Start with a sample Diwali list</a></p>
   <p><a href="/diwali-gift-list/">Diwali gift list</a> · <a href="/wedding-registry-india/">Wedding registry</a> · <a href="/birthday-wishlist/">Birthday wishlist</a> · <a href="#curated-gift-ideas">Curated Gift Ideas</a></p>
-  <p>Build a wishlist from Amazon, Flipkart, Myntra, and anywhere you shop. Add a gift and the list goes live. Share one WhatsApp link, and friends can claim a gift so nobody doubles up.</p>
+  <p>${escapeHtml(HOME_LEDE)}</p>
   <h2 id="curated-gift-ideas">Curated Gift Ideas</h2>
   <p>Three Amazon.in gift lists for Secret Santa, housewarmings, and desks. Open a product to check the live price, or start a wishlist from the list.</p>
   ${curatedGiftLists
@@ -88,6 +124,10 @@ const home = {
     <li>Share on WhatsApp. The list is live as soon as the first gift is saved.</li>
     <li>A friend taps “I’ll get this” so two people don’t buy the same thing. You won’t see who claimed it.</li>
   </ol>
+  <h2>Questions people ask</h2>
+  ${homeFaqs
+    .map((faq) => `<h3>${escapeHtml(faq.q)}</h3>\n  <p>${escapeHtml(faq.a)}</p>`)
+    .join('\n  ')}
   <footer class="site">
     <nav class="occasion-links" aria-label="Occasion lists">
       ${landings.map((page) => `<a href="${withTrailingSlash(page.path)}">${escapeHtml(page.nav)}</a>`).join('\n      ')}
@@ -232,6 +272,12 @@ function page(source, spec) {
     `<meta name="twitter:title" content="${spec.title}" />`,
     'twitter:title',
   )
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+    `<meta name="twitter:description" content="${spec.description}" />`,
+    'twitter:description',
+  )
   if (!html.includes(`property="og:image" content="${origin}/og.jpg"`)) {
     throw new Error('Built HTML is missing an absolute og:image')
   }
@@ -272,6 +318,23 @@ if (!homeHtml.includes('name="google-site-verification"')) {
 }
 if (!homeHtml.includes('G-EP4MKTGEZ4')) {
   throw new Error('Prerendered home is missing Google Analytics')
+}
+if (!homeHtml.includes(`<title>${HOME_TITLE}</title>`)) {
+  throw new Error('Prerendered home is missing the shareable-wishlist title')
+}
+if (!homeHtml.includes(HOME_DESCRIPTION) || !homeHtml.includes(HOME_LEDE)) {
+  throw new Error('Prerendered home is missing the shareable-wishlist description or hero copy')
+}
+if (
+  !homeHtml.includes('Questions people ask') ||
+  !homeHtml.includes('FAQPage') ||
+  !homeHtml.includes('How do I create a shareable wishlist with links from Amazon India and other stores?') ||
+  !homeHtml.includes('How does sharing a wishlist link work without exposing my private details?')
+) {
+  throw new Error('Prerendered home is missing the FAQ section or FAQPage structured data')
+}
+if (!homeHtml.includes('rel="noopener noreferrer sponsored"')) {
+  throw new Error('Prerendered home is missing sponsored Amazon link attributes')
 }
 fs.writeFileSync(path.join(dist, 'index.html'), homeHtml)
 fs.mkdirSync(path.join(dist, 'how-to'), { recursive: true })

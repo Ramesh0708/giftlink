@@ -45,7 +45,7 @@ export const REGIONS: Experience[] = [
     currency: 'INR',
     occasion: 'Diwali 2026',
     occasionHint: 'Diwali 2026, birthday…',
-    lede: 'Build a wishlist from Amazon, Flipkart, Myntra, and anywhere you shop. Connect a shared store list, send one WhatsApp link, and friends can reserve a gift so nobody doubles up.',
+    lede: 'Create a shareable wishlist with links from Amazon India, Flipkart, Myntra, and other stores. Use it for a birthday, wedding, or gift registry, then send one WhatsApp link so friends can claim a gift.',
     steps: [
       {
         title: 'Connect Amazon or Flipkart',
@@ -98,7 +98,7 @@ export const REGIONS: Experience[] = [
     currency: 'USD',
     occasion: 'Holiday 2026',
     occasionHint: 'Holiday 2026, Secret Santa, birthday…',
-    lede: 'Build a wishlist from Amazon, Target, Walmart, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
+    lede: 'Create a shareable wishlist with links from Amazon, Target, Walmart, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
     steps: [
       {
         title: 'Paste a product link',
@@ -151,7 +151,7 @@ export const REGIONS: Experience[] = [
     currency: 'EUR',
     occasion: 'Christmas 2026',
     occasionHint: 'Christmas 2026, Secret Santa, birthday…',
-    lede: 'Build a wishlist from Amazon, John Lewis, Zalando, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
+    lede: 'Create a shareable wishlist with links from Amazon, John Lewis, Zalando, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
     steps: [
       {
         title: 'Paste a product link',
@@ -204,7 +204,7 @@ export const REGIONS: Experience[] = [
     currency: 'SGD',
     occasion: 'Year-end 2026',
     occasionHint: 'Year-end 2026, 11.11, birthday…',
-    lede: 'Build a wishlist from Shopee, Lazada, Amazon, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
+    lede: 'Create a shareable wishlist with links from Shopee, Lazada, Amazon, and anywhere you shop. Send one link in Teams, Slack, or email, and colleagues can reserve a gift so nobody doubles up.',
     steps: [
       {
         title: 'Paste a product link',
