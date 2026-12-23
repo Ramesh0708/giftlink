@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { curatedListForSample, curatedSampleItems } from './data/curated-gifts.mjs'
+import { DEMO_TEMPLATE, demoSampleItems } from './data/gift-ideas.mjs'
 import { diwaliSampleItems } from './data/diwali-sample.mjs'
 import { landings, withTrailingSlash } from './data/landings.mjs'
 import { templateForOccasion } from './data/occasion-templates.mjs'
@@ -13,6 +14,7 @@ import { loadList, saveList } from './lib/storage'
 import AnimatedCounter from './components/AnimatedCounter'
 import RegionGate from './components/RegionGate'
 import ScrollProgress from './components/ScrollProgress'
+import SeasonLayer from './components/SeasonLayer'
 import type { StoredList } from './types'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -48,7 +50,8 @@ function NewList() {
     if (!region || !experience) return
     const sampleKey = params.get('sample') || ''
     const curated = curatedListForSample(sampleKey)
-    const sample = sampleKey === 'diwali' || Boolean(curated)
+    const demo = sampleKey === 'demo'
+    const sample = sampleKey === 'diwali' || Boolean(curated) || demo
     const template = sampleKey === 'diwali' ? templateForOccasion('diwali') : templateForOccasion(params.get('occasion'))
     const pending = sessionStorage.getItem('giftlink:creating')
     const existing = pending ? loadList(pending) : null
@@ -72,15 +75,19 @@ function NewList() {
     const referredBy = /^[a-z0-9]{6,24}$/i.test(ref) ? ref : ''
     const items = sampleKey === 'diwali'
       ? diwaliSampleItems(() => uid())
-      : curated
-        ? curatedSampleItems(curated.sample, () => uid())
-        : []
+      : demo
+        ? demoSampleItems(() => uid())
+        : curated
+          ? curatedSampleItems(curated.sample, () => uid())
+          : []
     const list: StoredList = {
       id: shortId(),
       ownerKey: uid(),
-      recipient: '',
-      occasion: curated?.occasion || template?.occasion || (sampleKey === 'diwali' ? 'Diwali 2026' : experience.occasion),
-      message: curated?.message || template?.message || defaultNote('', region),
+      recipient: demo ? DEMO_TEMPLATE.recipient : '',
+      occasion: demo
+        ? DEMO_TEMPLATE.occasion
+        : curated?.occasion || template?.occasion || (sampleKey === 'diwali' ? 'Diwali 2026' : experience.occasion),
+      message: demo ? DEMO_TEMPLATE.message : curated?.message || template?.message || defaultNote('', region),
       updatedAt: new Date().toISOString(),
       items,
       referredBy: referredBy || undefined,
@@ -132,6 +139,7 @@ export default function App() {
   return (
     <div className="wrap">
       <ScrollProgress />
+      <SeasonLayer />
       <nav className="nav">
         <Link className="brand" to="/">
           <Logo />

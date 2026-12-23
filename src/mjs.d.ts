@@ -164,4 +164,85 @@ declare module '*.mjs' {
     priority: 'love' | 'want' | 'nice'
     reservedBy: null
   }[]
+  export function parseSeasonOverride(value?: string | null): string
+  export function seasonForDate(now?: Date, timeZone?: string): 'christmas' | 'newyear' | 'default'
+  export function resolveSeason(input?: {
+    now?: Date
+    search?: string
+    timeZone?: string
+  }): 'christmas' | 'newyear' | 'default'
+  export function seasonCopy(season: string): {
+    kicker: string
+    title: string
+    body: string
+    cta: string
+    href: string
+  } | null
+  export const BUDGET_FILTERS: { id: string; label: string }[]
+  export const SORT_OPTIONS: { id: string; label: string }[]
+  export function visibleItems<T>(
+    items: T[],
+    opts?: { filter?: string; sort?: string },
+  ): T[]
+  export function moveItem<T extends { id: string }>(
+    items: T[],
+    id: string,
+    direction: 'up' | 'down' | string,
+  ): T[]
+  export function reorderItems<T extends { id: string }>(items: T[], fromId: string, toId: string): T[]
+  export function countdownLabel(eventDate?: string | null, now?: Date, timeZone?: string): string
+  export function groupGiftNote(item: { groupGift?: boolean; groupNote?: string }): string
+  export const GIFT_BUDGETS: { id: string; label: string }[]
+  export const GIFT_OCCASIONS: { id: string; label: string }[]
+  export function ideasFor(opts?: { occasion?: string; budget?: string }): {
+    id: string
+    title: string
+    asin: string
+    url: string
+    why: string
+    occasion: string
+    budget: string
+    store: 'amazon'
+  }[]
+  export function ideaToItem(
+    gift: { title: string; url: string; why: string; occasion: string },
+    id: string,
+  ): {
+    id: string
+    title: string
+    url: string
+    image: string
+    price: null
+    currency: 'INR'
+    store: 'amazon'
+    notes: string
+    priority: 'want'
+    reservedBy: null
+    mostWanted: boolean
+    budget: string
+    groupGift: boolean
+    groupNote: string
+  }
+  export function demoSampleItems(makeId?: (index: number) => string): {
+    id: string
+    title: string
+    url: string
+    image: string
+    price: null
+    currency: 'INR'
+    store: 'amazon'
+    notes: string
+    priority: 'want'
+    reservedBy: null
+    mostWanted: boolean
+    budget: string
+    groupGift: boolean
+    groupNote: string
+  }[]
+  export const DEMO_TEMPLATE: {
+    sample: string
+    occasion: string
+    recipient: string
+    message: string
+  }
 }

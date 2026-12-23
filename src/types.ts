@@ -36,6 +36,10 @@ export type WishItem = {
   reservedBy: string | null
   claimed?: boolean
   mine?: boolean
+  mostWanted?: boolean
+  groupGift?: boolean
+  groupNote?: string
+  budget?: string
 }
 
 export type Wishlist = {
@@ -47,6 +51,7 @@ export type Wishlist = {
   items: WishItem[]
   opens?: number
   publishedAt?: string | null
+  eventDate?: string | null
 }
 
 export type StoreLink = {

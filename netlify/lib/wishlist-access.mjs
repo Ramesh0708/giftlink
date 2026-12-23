@@ -40,6 +40,7 @@ export function presentList(list, { owner = false, tokens = new Set() } = {}) {
     occasion: list.occasion || '',
     message: list.message || '',
     updatedAt: list.updatedAt,
+    eventDate: typeof list.eventDate === 'string' ? list.eventDate : '',
     items,
   }
   if (owner) {
@@ -59,6 +60,12 @@ export function cleanRef(value, selfId = '') {
   return ref
 }
 
+function cleanStoredDate(value) {
+  const raw = String(value || '').trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return ''
+  return raw
+}
+
 export function nextStoredList(existing, incoming, id, ownerKey) {
   const items = mergeItems(existing?.items, Array.isArray(incoming?.items) ? incoming.items : [])
   const now = new Date().toISOString()
@@ -69,6 +76,9 @@ export function nextStoredList(existing, incoming, id, ownerKey) {
     recipient: typeof incoming?.recipient === 'string' ? incoming.recipient : existing?.recipient || '',
     occasion: typeof incoming?.occasion === 'string' ? incoming.occasion : existing?.occasion || 'Birthday',
     message: typeof incoming?.message === 'string' ? incoming.message : existing?.message || '',
+    eventDate: cleanStoredDate(
+      typeof incoming?.eventDate === 'string' ? incoming.eventDate : existing?.eventDate,
+    ),
     updatedAt: now,
     publishedAt: existing?.publishedAt || now,
     opens: Number(existing?.opens) || 0,
@@ -96,9 +106,13 @@ export function mergeItems(existingItems = [], incomingItems = []) {
     delete rest.claimToken
     delete rest.claimed
     delete rest.mine
+    const groupNote = typeof rest.groupNote === 'string' ? rest.groupNote.trim().slice(0, 180) : ''
     return {
       ...rest,
       url: rest.url ? amazonAffiliateUrl(rest.url, amazonAssociateTag()) : rest.url,
+      mostWanted: Boolean(rest.mostWanted),
+      groupGift: Boolean(rest.groupGift),
+      groupNote,
       reservedBy: prev?.reservedBy ?? null,
       claimToken: prev?.claimToken ?? null,
     }

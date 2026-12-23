@@ -7,6 +7,13 @@ import { fetchPublic, reserveItem, unreserveItem } from '../lib/api'
 import { claimTokenFor, claimTokens, forgetClaim, rememberClaim } from '../lib/claims'
 import { envelopeKey, shouldSealEnvelope, themeForOccasion } from '../lib/delight.mjs'
 import { money } from '../lib/format'
+import {
+  BUDGET_FILTERS,
+  SORT_OPTIONS,
+  countdownLabel,
+  groupGiftNote,
+  visibleItems,
+} from '../lib/list-tools.mjs'
 import { outboundRel, tagAmazonInUrl } from '../lib/affiliate'
 import { displayNote } from '../lib/note'
 import { displayPhoto } from '../lib/photos.mjs'
@@ -46,28 +53,45 @@ function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-export default function View() {
+export default function View({
+  previewList,
+  preview = false,
+}: {
+  previewList?: Wishlist
+  preview?: boolean
+} = {}) {
   const { id = '' } = useParams()
-  const [list, setList] = useState<Wishlist | null>(null)
+  const [list, setList] = useState<Wishlist | null>(previewList ?? null)
   const [error, setError] = useState('')
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '')
   const [busy, setBusy] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const [sealed, setSealed] = useState(() => sealFor(id))
+  const [sealed, setSealed] = useState(() => (preview ? false : sealFor(id)))
   const [opening, setOpening] = useState(false)
   const [celebrating, setCelebrating] = useState<string | null>(null)
   const [canToss, setCanToss] = useState(false)
+  const [filter, setFilter] = useState('all')
+  const [sort, setSort] = useState('list')
   const gridRef = useRef<HTMLDivElement>(null)
   const tidyRef = useRef<(() => void) | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const { experience } = useRegion()
 
   useEffect(() => {
+    if (preview) {
+      setSealed(false)
+      setOpening(false)
+      return
+    }
     setSealed(sealFor(id))
     setOpening(false)
-  }, [id])
+  }, [id, preview])
 
   useEffect(() => {
+    if (preview) {
+      if (previewList) setList(previewList)
+      return
+    }
     let live = true
     fetchPublic(id, { tokens: claimTokens(id) })
       .then((data) => {
@@ -81,7 +105,7 @@ export default function View() {
     return () => {
       live = false
     }
-  }, [id])
+  }, [id, preview])
 
   useEffect(() => {
     if (!list || sealed) return
@@ -114,6 +138,19 @@ export default function View() {
       setError('Add your name so others know it’s covered.')
       return
     }
+    if (preview) {
+      setList((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((item) =>
+                item.id === itemId ? { ...item, claimed: true, mine: true } : item,
+              ),
+            }
+          : current,
+      )
+      return
+    }
     setBusy(itemId)
     setError('')
     try {
@@ -142,6 +179,19 @@ export default function View() {
   }
 
   async function undo(itemId: string) {
+    if (preview) {
+      setList((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((item) =>
+                item.id === itemId ? { ...item, claimed: false, mine: false } : item,
+              ),
+            }
+          : current,
+      )
+      return
+    }
     const token = claimTokenFor(id, itemId)
     if (!token) {
       setError('This claim can only be undone from the browser that made it.')
@@ -238,6 +288,9 @@ export default function View() {
         <p className="desk-occasion">{list.occasion}</p>
         <h1 ref={headingRef} tabIndex={-1}>Gifts for {who || 'someone lovely'}</h1>
         <p className="desk-message">{displayNote(list.message, who)}</p>
+        {countdownLabel(list.eventDate) ? (
+          <p className="desk-countdown">{countdownLabel(list.eventDate)}</p>
+        ) : null}
         <p className="desk-count">
           {openCount} of {list.items.length} still free to claim. They won’t
           see who said they’d buy it.
@@ -285,9 +338,40 @@ export default function View() {
         )}
       </div>
 
+      {list.items.length > 0 ? (
+        <div className="list-tools">
+          <div className="chip-row" role="group" aria-label="Filter gifts">
+            {BUDGET_FILTERS.map((entry) => (
+              <button
+                type="button"
+                key={entry.id}
+                className={filter === entry.id ? 'chip on' : 'chip'}
+                onClick={() => setFilter(entry.id)}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+          <label className="sort-label">
+            Sort
+            <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              {SORT_OPTIONS.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
+
       {list.items.length === 0 ? (
         <div className="empty">
           <h2>No gifts on this list yet</h2>
+        </div>
+      ) : visibleItems(list.items, { filter, sort }).length === 0 ? (
+        <div className="empty">
+          <h2>No gifts match that filter</h2>
         </div>
       ) : (
         <>
@@ -299,7 +383,7 @@ export default function View() {
           </div>
         )}
         <div className="desk-grid" ref={gridRef}>
-          {list.items.map((item, index) => {
+          {visibleItems(list.items, { filter, sort }).map((item, index) => {
             const store = storeMeta(item.store)
             const claimed = Boolean(item.claimed || item.reservedBy)
             const mine = Boolean(item.mine)
@@ -345,11 +429,15 @@ export default function View() {
                 </div>
                 <div className="polaroid-caption">
                   <p className="polaroid-store">{store.name}</p>
+                  {item.mostWanted || item.priority === 'love' ? (
+                    <span className="want-badge">Most wanted</span>
+                  ) : null}
                   <h2 className="polaroid-title">{item.title}</h2>
                   {item.price != null && (
                     <div className="price">{money(item.price, item.currency)}</div>
                   )}
                   {item.notes && <p className="meta">{item.notes}</p>}
+                  {groupGiftNote(item) ? <p className="group-note">{groupGiftNote(item)}</p> : null}
                   {mine && <p className="mine-note">You’re getting this</p>}
                   <div className="polaroid-actions">
                     {item.url && (
@@ -394,7 +482,7 @@ export default function View() {
         </>
       )}
 
-      <OwnListCta id={id} afterClaim={claimedOne} />
+      {preview ? null : <OwnListCta id={id} afterClaim={claimedOne} />}
       </div>
     </section>
   )

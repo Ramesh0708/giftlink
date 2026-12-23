@@ -291,6 +291,32 @@ export default function ItemModal({
               placeholder="Size M, black if possible…"
             />
           </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={Boolean(item.mostWanted)}
+              onChange={(e) => set('mostWanted', e.target.checked)}
+            />
+            Most wanted — show a badge on the shared list
+          </label>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={Boolean(item.groupGift)}
+              onChange={(e) => set('groupGift', e.target.checked)}
+            />
+            Open to group gifting
+          </label>
+          {item.groupGift ? (
+            <label>
+              Group-gift note
+              <input
+                value={item.groupNote || ''}
+                onChange={(e) => set('groupNote', e.target.value)}
+                placeholder="Open to group gifting — split with friends"
+              />
+            </label>
+          ) : null}
           {error && (
             <p className="form-error" role="alert">
               {error}
