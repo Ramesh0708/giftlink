@@ -1372,6 +1372,8 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
 .desk[data-theme="santa"] .gift-tag { border-color: #1f6b45; }
 
 @media (max-width: 840px) {
+  .season-banner { padding: 12px 14px; margin-top: 12px; }
+  .season-banner p { display: none; }
   .home-stack { display: flex; flex-direction: column; }
   .home-stack .hero { order: -1; padding-top: 16px; }
   .home-stack .sale-banner { order: 1; }
@@ -1380,4 +1382,191 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
   .hero, .grid-3, .row-2, .row-3, .link-grid, .region-grid { grid-template-columns: 1fr; }
   .hero-card { rotate: 0; }
   .nav { border-radius: 22px; align-items: flex-start; }
+}
+
+.season-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #fff8ee;
+  box-shadow: var(--shadow);
+}
+.season-banner strong {
+  display: block;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+.season-banner p { margin: 4px 0 0; color: var(--muted); }
+.season-banner-christmas {
+  background:
+    linear-gradient(100deg, #fff8ee, #f3efe4 55%, #e7f0e4);
+  border-color: #d7c39a;
+}
+.season-banner-newyear {
+  background:
+    linear-gradient(100deg, #fff8ee, #f8edd4 60%, #f3e3c4);
+  border-color: #e0c48a;
+}
+.season-fx {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+}
+.season-fx span {
+  position: absolute;
+  top: -12px;
+  left: calc((var(--i) * 7%) + 3%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.55;
+  animation: season-fall 11s linear infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+.season-fx-christmas span { background: #f6efe4; box-shadow: 0 0 0 1px rgba(196, 164, 107, 0.35); }
+.season-fx-newyear span {
+  width: 6px;
+  height: 6px;
+  background: #c4a46b;
+  animation-name: season-spark;
+}
+@keyframes season-fall {
+  to { transform: translateY(110vh); }
+}
+@keyframes season-spark {
+  0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); }
+  50% { opacity: 0.7; transform: translateY(40vh) scale(1.1); }
+}
+html[data-season="christmas"] body {
+  background:
+    radial-gradient(900px 380px at 8% -8%, #e7f0e4 0%, transparent 46%),
+    radial-gradient(800px 360px at 100% 0%, #f3d0d6 0%, transparent 44%),
+    var(--bg);
+}
+html[data-season="newyear"] body {
+  background:
+    radial-gradient(900px 380px at 12% -10%, #f8e7c4 0%, transparent 48%),
+    radial-gradient(800px 360px at 100% 0%, #f3d0d6 0%, transparent 44%),
+    var(--bg);
+}
+
+.sample-demo-card {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #f3e6d0;
+  border: 1px solid #ead9c6;
+}
+.sample-note { margin: 0; max-width: none; }
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.sample-photo {
+  background:
+    linear-gradient(135deg, #f6e2c8, #f3d5d8);
+}
+.sample-actions { margin-top: 4px; }
+.my-list { align-items: flex-start; }
+.my-list:hover { transform: none; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.chip.on {
+  background: var(--wine);
+  color: #fff8ee;
+  border-color: var(--wine);
+}
+.ideas-drawer { display: grid; gap: 12px; }
+.ideas-list { display: grid; gap: 10px; }
+.idea-pick {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.idea-pick strong {
+  display: block;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.05rem;
+}
+.list-tools {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.sort-label { max-width: 260px; }
+.desk-countdown {
+  margin: 0 0 8px;
+  color: #6e1d33;
+  font-weight: 800;
+}
+.want-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #f3d9a4;
+  color: #6a4b16;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+.group-note {
+  margin: 0;
+  color: #5c1a2c;
+  font-weight: 700;
+}
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff8ee;
+  border: 1px solid var(--line);
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+.check-row input { width: auto; }
+.item-card[draggable="true"] { cursor: grab; }
+
+@media (prefers-reduced-motion: reduce) {
+  .season-fx { display: none; }
+  .season-fx span { animation: none; }
 }

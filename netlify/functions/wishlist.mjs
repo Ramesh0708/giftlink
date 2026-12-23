@@ -66,11 +66,11 @@ export default async (req) => {
       }
       const written = nextStoredList(existing, incoming, id, ownerKey)
       const list = written.list
+      await store.setJSON(id, list)
       if (written.created) {
         await bumpStat('lists')
         await bumpStat('published', 1, id)
       }
-      await store.setJSON(id, list)
       const owner = Boolean(ownerKey) && ownerKey === list.ownerKey
       return json(200, { list: tagAffiliateLinks(presentList(list, { owner })), owner })
     }

@@ -44,3 +44,15 @@ export function whatsappShareUrl(shareUrl: string, recipient = '', occasion = ''
 export function whatsappForwardUrl(shareUrl: string, recipient = '', occasion = '') {
   return `https://wa.me/?text=${encodeURIComponent(forwardCopy(shareUrl, recipient, occasion))}`
 }
+
+export function ownerEditCopy(ownerUrl: string) {
+  return [
+    'My GiftLink private edit link. Keep this to myself — friends get the WhatsApp share link instead.',
+    '',
+    ownerUrl,
+  ].join('\n')
+}
+
+export function whatsappOwnerUrl(ownerUrl: string) {
+  return `https://wa.me/?text=${encodeURIComponent(ownerEditCopy(ownerUrl))}`
+}

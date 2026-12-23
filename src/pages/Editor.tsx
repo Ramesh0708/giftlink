@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ConnectStore from '../components/ConnectStore'
+import GiftIdeasDrawer from '../components/GiftIdeasDrawer'
 import ItemModal from '../components/ItemModal'
+import View from './View'
 import { curatedQuickAdds } from '../data/curated-gifts.mjs'
 import { diwaliQuickAdds } from '../data/diwali-sample.mjs'
 import { isDefaultOccasion } from '../data/regions'
@@ -12,7 +14,8 @@ import { uid } from '../lib/ids'
 import { defaultNote, isStockNote } from '../lib/note'
 import { useRegion } from '../lib/region-context'
 import { needsPublishBanner, needsShareNudge } from '../../netlify/lib/nudge.mjs'
-import { ownerEditUrl, ownerKeyFromHash, publicShareUrl, shareCopy, whatsappShareUrl } from '../lib/share'
+import { moveItem, reorderItems } from '../lib/list-tools.mjs'
+import { ownerEditUrl, ownerKeyFromHash, publicShareUrl, shareCopy, whatsappOwnerUrl, whatsappShareUrl } from '../lib/share'
 import { track, trackItems } from '../lib/track'
 import { tagAmazonInUrl } from '../lib/affiliate'
 import { loadList, removeList, saveList } from '../lib/storage'
@@ -26,6 +29,9 @@ export default function Editor() {
   const [list, setList] = useState<StoredList | null>(() => loadList(id))
   const [modal, setModal] = useState<WishItem | 'new' | null>(null)
   const [connect, setConnect] = useState<'amazon' | 'flipkart' | null>(null)
+  const [ideasOpen, setIdeasOpen] = useState(false)
+  const [preview, setPreview] = useState(false)
+  const [dragId, setDragId] = useState('')
   const [toast, setToast] = useState('')
   const [publishing, setPublishing] = useState(false)
   const [blocked, setBlocked] = useState('')
@@ -316,6 +322,38 @@ export default function Editor() {
     }
   }
 
+  function moveGift(itemId: string, direction: 'up' | 'down') {
+    const next = persist({
+      ...current,
+      items: moveItem(current.items, itemId, direction),
+    })
+    if (next.published) void publish(next, { quiet: true })
+  }
+
+  function dropGift(targetId: string) {
+    if (!dragId) return
+    const next = persist({
+      ...current,
+      items: reorderItems(current.items, dragId, targetId),
+    })
+    setDragId('')
+    if (next.published) void publish(next, { quiet: true })
+  }
+
+  if (preview) {
+    return (
+      <section>
+        <div className="preview-bar">
+          <p className="meta">Preview as guest — this is what friends see. Claims here stay on this screen.</p>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setPreview(false)}>
+            Back to editor
+          </button>
+        </div>
+        <View previewList={list} preview />
+      </section>
+    )
+  }
+
   return (
     <section>
       <div className="toolbar">
@@ -340,6 +378,12 @@ export default function Editor() {
               </button>
             </>
           )}
+          <button className="btn btn-ghost" type="button" onClick={() => setPreview(true)}>
+            Preview as guest
+          </button>
+          <button className="btn btn-ghost" type="button" onClick={() => setIdeasOpen(true)}>
+            Curated gift ideas
+          </button>
           <button className="btn btn-primary" onClick={() => setModal('new')}>
             Add gift
           </button>
@@ -399,8 +443,17 @@ export default function Editor() {
             />
           </label>
         </div>
+        <label>
+          Event date (optional)
+          <input
+            type="date"
+            value={list.eventDate || ''}
+            onChange={(e) => persist({ ...list, eventDate: e.target.value }, 'debounced')}
+          />
+        </label>
         <p className="meta">
           Friends see “Gifts for {list.recipient.trim() || 'your name'}”.
+          {list.eventDate ? ' The shared list can show a countdown to this date.' : ''}
         </p>
         <label>
           Note at the top of the list
@@ -413,7 +466,9 @@ export default function Editor() {
           <div className="share-bar">
             <p className="meta">
               {list.items.length
-                ? experience?.liveHint
+                ? list.published
+                  ? 'This list is live. Share on WhatsApp — friends open that link, not this editor.'
+                  : experience?.liveHint
                 : 'Add a gift and this list goes live on its own. Then share it on WhatsApp.'}
             </p>
             {list.items.length > 0 && (
@@ -510,6 +565,9 @@ export default function Editor() {
                 Connect Flipkart
               </button>
             )}
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => setIdeasOpen(true)}>
+              Curated gift ideas
+            </button>
             <button className="btn btn-primary btn-sm" onClick={() => setModal('new')}>
               Add your first gift
             </button>
@@ -517,10 +575,17 @@ export default function Editor() {
         </div>
       ) : (
         <div className="items">
-          {list.items.map((item) => {
+          {list.items.map((item, index) => {
             const store = storeMeta(item.store)
             return (
-              <article className="item-card" key={item.id}>
+              <article
+                className="item-card"
+                key={item.id}
+                draggable
+                onDragStart={() => setDragId(item.id)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={() => dropGift(item.id)}
+              >
                 {item.image ? (
                   <img
                     className="item-photo"
@@ -538,13 +603,49 @@ export default function Editor() {
                   <div className="item-store" style={{ color: store.hue }}>
                     {store.name}
                     {item.priority === 'love' ? ' · favourite' : ''}
+                    {item.mostWanted ? ' · most wanted' : ''}
                   </div>
                   <strong>{item.title}</strong>
                   {item.price != null && (
                     <div className="price">{money(item.price, item.currency)}</div>
                   )}
                   {item.notes && <p className="meta">{item.notes}</p>}
+                  {item.groupGift ? (
+                    <p className="meta">{item.groupNote || 'Open to group gifting — split with friends'}</p>
+                  ) : null}
                   <div className="item-actions">
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled={index === 0}
+                      onClick={() => moveGift(item.id, 'up')}
+                    >
+                      Move up
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      type="button"
+                      disabled={index === list.items.length - 1}
+                      onClick={() => moveGift(item.id, 'down')}
+                    >
+                      Move down
+                    </button>
+                    <button
+                      className={item.mostWanted ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm'}
+                      type="button"
+                      aria-pressed={Boolean(item.mostWanted)}
+                      onClick={() => {
+                        const next = persist({
+                          ...list,
+                          items: list.items.map((entry) =>
+                            entry.id === item.id ? { ...entry, mostWanted: !entry.mostWanted } : entry,
+                          ),
+                        })
+                        if (next.published) void publish(next, { quiet: true })
+                      }}
+                    >
+                      {item.mostWanted ? 'Most wanted' : 'Mark most wanted'}
+                    </button>
                     <button
                       className="btn btn-ghost btn-sm"
                       onClick={() => setModal(item)}
@@ -578,9 +679,14 @@ export default function Editor() {
           Don’t send it to friends — they get the WhatsApp link.
         </p>
         <p className="owner-url">{ownerUrl}</p>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyOwnerLink()}>
-          Copy private link
-        </button>
+        <div className="nav-actions">
+          <a className="btn btn-whatsapp btn-sm" href={whatsappOwnerUrl(ownerUrl)} target="_blank" rel="noreferrer">
+            WhatsApp myself the edit link
+          </a>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void copyOwnerLink()}>
+            Copy edit link
+          </button>
+        </div>
       </div>
 
       <div className="card note" style={{ marginBottom: 22 }}>
@@ -629,6 +735,16 @@ export default function Editor() {
           alreadyUrls={list.items.map((i) => i.url).filter(Boolean)}
           onClose={() => setConnect(null)}
           onImport={importFromStore}
+        />
+      )}
+      {ideasOpen && (
+        <GiftIdeasDrawer
+          takenUrls={list.items.map((item) => item.url)}
+          onClose={() => setIdeasOpen(false)}
+          onAdd={(item) => {
+            addSuggestion(item)
+            setIdeasOpen(false)
+          }}
         />
       )}
       {modal && (

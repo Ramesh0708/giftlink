@@ -119,6 +119,25 @@ test('a republish keeps claims, the first publish time, and referral', () => {
   assert.equal(presentList(again.list).opens, undefined)
 })
 
+test('event dates and most-wanted flags survive a save and stay public', () => {
+  const saved = nextStoredList(
+    null,
+    {
+      eventDate: '2027-01-14',
+      items: [{ id: 'a', title: 'Mixer', mostWanted: true, groupGift: true, groupNote: 'Split with cousins' }],
+    },
+    'datedlist1',
+    'key',
+  )
+  assert.equal(saved.list.eventDate, '2027-01-14')
+  assert.equal(saved.list.items[0].mostWanted, true)
+  assert.equal(saved.list.items[0].groupGift, true)
+  const pub = presentList(saved.list)
+  assert.equal(pub.eventDate, '2027-01-14')
+  assert.equal(pub.items[0].mostWanted, true)
+  assert.equal(pub.items[0].groupNote, 'Split with cousins')
+})
+
 test('owner view includes store links and still hides names', () => {
   const owner = presentList(sample(), { owner: true })
   assert.equal(owner.links.length, 1)

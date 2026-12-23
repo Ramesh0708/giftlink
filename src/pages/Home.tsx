@@ -2,10 +2,13 @@ import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { track } from '../lib/track'
 import CuratedGifts from '../components/CuratedGifts'
+import MyLists from '../components/MyLists'
+import SampleWishlist from '../components/SampleWishlist'
 import StepPlayer from '../components/StepPlayer'
 import { HOME_EYEBROW, HOME_H1, homeFaqs } from '../data/home-seo.mjs'
 import { landings, withTrailingSlash } from '../data/landings.mjs'
 import { occasionBanner } from '../lib/occasions.mjs'
+import { useSeason } from '../components/SeasonLayer'
 import { displayPhoto } from '../lib/photos.mjs'
 import { storeMeta } from '../data/stores'
 import { useRegion } from '../lib/region-context'
@@ -14,6 +17,7 @@ import { loadAllLists } from '../lib/storage'
 export default function Home() {
   const { experience } = useRegion()
   const location = useLocation()
+  const season = useSeason()
   const mine = useMemo(() => loadAllLists(), [location.key])
 
   if (!experience) return null
@@ -39,13 +43,21 @@ export default function Home() {
             <Link className="btn btn-primary hero-cta" to="/new?item=1" onClick={() => track('add_first')}>
               Add your first item
             </Link>
-            <Link className="btn btn-ghost" to="/new?sample=diwali" onClick={() => track('sample')}>
-              Start with a sample Diwali list
-            </Link>
+            <a className="btn btn-ghost" href="#try-a-wishlist">
+              Try a sample wishlist
+            </a>
           </p>
           <p className="meta hero-links">
-            <Link to="/diwali-gift-list/">Diwali gift list</Link>
-            {' · 8 Nov'}
+            {season === 'christmas' ? (
+              <Link to="/secret-santa-india/">Secret Santa list</Link>
+            ) : season === 'newyear' ? (
+              <Link to="/wedding-registry-india/">2027 wedding registry</Link>
+            ) : (
+              <>
+                <Link to="/diwali-gift-list/">Diwali gift list</Link>
+                {' · 8 Nov'}
+              </>
+            )}
             {experience.id === 'india' ? (
               <>
                 {' · '}
@@ -78,6 +90,10 @@ export default function Home() {
         </div>
       </section>
       </div>
+
+      {mine.length > 0 ? <MyLists lists={mine} /> : null}
+
+      <SampleWishlist />
 
       <section className="section">
         <h2>How it works</h2>
@@ -114,9 +130,13 @@ export default function Home() {
       <section className="section">
         <h2>Start from an occasion</h2>
         <p className="lede">
-          {experience.id === 'india' && banner
-            ? 'Diwali is 8 Nov. The other lists work any time of year.'
-            : 'These lists work any time of year.'}
+          {season === 'christmas'
+            ? 'Secret Santa week is here. The other lists work any time of year.'
+            : season === 'newyear'
+              ? 'Start a 2027 wedding, birthday, baby shower, or housewarming list.'
+              : experience.id === 'india' && banner
+                ? 'Diwali is 8 Nov. The other lists work any time of year.'
+                : 'These lists work any time of year.'}
         </p>
         <div className="idea-grid">
           {landings.map((page) => (
@@ -134,25 +154,6 @@ export default function Home() {
           {experience.shopNote}
         </div>
       </section>
-
-      {mine.length > 0 && (
-        <section className="section">
-          <h2>Your lists on this device</h2>
-          <div className="lists">
-            {mine.map((list) => (
-              <Link className="card list-row" key={list.id} to={`/me/${list.id}`}>
-                <div>
-                  <strong>{list.recipient || 'Untitled wishlist'}</strong>
-                  <p className="meta">
-                    {list.occasion} · {list.items.length === 1 ? '1 item' : `${list.items.length} items`}
-                  </p>
-                </div>
-                <span className="btn btn-ghost">Open</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       <footer className="site">
         {experience.footer.includes('How to use GiftLink') ? (

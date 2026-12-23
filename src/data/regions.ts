@@ -43,8 +43,8 @@ export const REGIONS: Experience[] = [
     places: 'India',
     summary: 'Amazon, Flipkart, and Myntra · rupees · Diwali',
     currency: 'INR',
-    occasion: 'Diwali 2026',
-    occasionHint: 'Diwali 2026, birthday…',
+    occasion: 'Birthday',
+    occasionHint: 'Birthday, Secret Santa, wedding…',
     lede: 'Create a shareable wishlist with links from Amazon India, Flipkart, Myntra, and other stores. Use it for a birthday, wedding, or gift registry, then send one WhatsApp link so friends can claim a gift.',
     steps: [
       {

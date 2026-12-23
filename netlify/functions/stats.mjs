@@ -1,10 +1,10 @@
-import { bumpStat, fieldForEvent, readStats, statAmount } from '../lib/stats-store.mjs'
+import { bumpStat, fieldForEvent, readPublicStats, readStats, statAmount } from '../lib/stats-store.mjs'
 import { cleanRef } from '../lib/wishlist-access.mjs'
 
 export default async (req) => {
   try {
     if (req.method === 'GET') {
-      return Response.json(await readStats())
+      return Response.json(await readPublicStats())
     }
     if (req.method === 'POST') {
       const raw = await req.text()

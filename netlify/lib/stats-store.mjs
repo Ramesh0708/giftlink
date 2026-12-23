@@ -57,6 +57,12 @@ export function normalizeStats(raw) {
   return stats
 }
 
+export function reconcileStats(raw) {
+  const stats = normalizeStats(raw)
+  if (stats.lists > stats.published) stats.published = stats.lists
+  return stats
+}
+
 export function applyBump(raw, field, amount = 1) {
   const stats = normalizeStats(raw)
   if (!Object.hasOwn(EMPTY_STATS, field)) {
@@ -75,6 +81,15 @@ export async function readStats() {
   return normalizeStats(await store.get('global', { type: 'json' }))
 }
 
+export async function readPublicStats() {
+  const store = statsStore()
+  const raw = await store.get('global', { type: 'json' })
+  const stats = reconcileStats(raw)
+  const stored = normalizeStats(raw)
+  if (stats.published !== stored.published) await writeStats(stats)
+  return stats
+}
+
 async function writeStats(stats) {
   const store = statsStore()
   await store.setJSON('global', stats)
@@ -85,18 +100,18 @@ export async function bumpStat(field, amount = 1, onceKey = '') {
     throw new Error('Unknown field')
   }
   const store = statsStore()
-  if (onceKey) {
-    const key = `once:${field}:${onceKey}`
-    if (await store.get(key)) return readStats()
-    await store.set(key, '1')
-  }
+  const onceStoreKey = onceKey ? `once:${field}:${onceKey}` : ''
+  if (onceStoreKey && (await store.get(onceStoreKey))) return readStats()
 
   let last = await readStats()
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const next = applyBump(last, field, amount)
     await writeStats(next)
     const verify = await readStats()
-    if ((verify[field] || 0) >= next[field]) return verify
+    if ((verify[field] || 0) >= next[field]) {
+      if (onceStoreKey) await store.set(onceStoreKey, '1')
+      return verify
+    }
     last = verify
   }
   return readStats()

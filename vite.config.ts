@@ -76,6 +76,13 @@ async function readLocalStats() {
   return normalizeStats(loadStats())
 }
 
+async function readPublicLocalStats() {
+  const { reconcileStats } = await statsLib()
+  const stats = reconcileStats(loadStats()) as Record<string, number>
+  saveStats(stats)
+  return stats
+}
+
 async function bumpLocal(field: string, amount = 1, onceKey = '') {
   const { normalizeStats } = await statsLib()
   if (onceKey && seenOnce(`${field}:${onceKey}`)) return readLocalStats()
@@ -160,7 +167,7 @@ function wishlistApi(): Plugin {
     const { parts, url } = matchApi(req.url)
     try {
       if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'stats') {
-        send(res, 200, await readLocalStats())
+        send(res, 200, await readPublicLocalStats())
         return true
       }
       if (req.method === 'POST' && parts[0] === 'api' && parts[1] === 'stats') {
@@ -274,12 +281,12 @@ function wishlistApi(): Plugin {
         }
         const written = access.nextStoredList(existing, incoming, id, ownerKey)
         const list = written.list as List
+        db[id] = list
+        saveDb(db)
         if (written.created) {
           await bumpLocal('lists')
           await bumpLocal('published', 1, id)
         }
-        db[id] = list
-        saveDb(db)
         const owner = Boolean(ownerKey) && ownerKey === list.ownerKey
         const { tagAffiliateLinks } = await import('./netlify/lib/affiliate.mjs')
         send(res, 200, { list: tagAffiliateLinks(access.presentList(list, { owner })), owner })

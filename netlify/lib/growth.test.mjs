@@ -12,7 +12,7 @@ import {
   wrapCueLinksUrl,
 } from './affiliate.mjs'
 import { needsPublishBanner, needsShareNudge } from './nudge.mjs'
-import { applyBump, fieldForEvent, normalizeStats, statAmount } from './stats-store.mjs'
+import { applyBump, fieldForEvent, normalizeStats, reconcileStats, statAmount } from './stats-store.mjs'
 
 test('an unset associate tag uses the public GiftLink tag', () => {
   const url = 'https://www.amazon.in/dp/B0CHX1W1XY'
@@ -127,6 +127,8 @@ test('stats keep the original counters and add funnel fields', () => {
   assert.equal(statAmount('opens', '3'), 1)
   assert.equal(applyBump({ visits: 10, published: 0 }, 'published', 1).published, 1)
   assert.equal(applyBump({ visits: 10, published: 1 }, 'visits', 1).published, 1)
+  assert.equal(reconcileStats({ lists: 6, published: 0 }).published, 6)
+  assert.equal(reconcileStats({ lists: 6, published: 6 }).published, 6)
 })
 
 test('flipkart and network wrappers stay off until ids are configured', () => {
