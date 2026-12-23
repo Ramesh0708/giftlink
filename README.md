@@ -49,3 +49,7 @@ These stay off until you set Netlify environment variables. No code change is re
 - `EARNKARO_ID` plus `EARNKARO_WRAP_TEMPLATE` — wraps buy links only when you also provide the wrap URL. Use `{id}` and `{url}` in the template. EarnKaro Profit Links are normally made in their dashboard, so GiftLink does not guess a wrap URL.
 
 If CueLinks is set, it wraps the already-tagged Amazon or Flipkart URL. Leave CueLinks unset if you want Amazon Associates clicks to go straight to Amazon.in.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
