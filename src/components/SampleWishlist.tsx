@@ -48,7 +48,15 @@ export default function SampleWishlist() {
             >
               <span className="washi" aria-hidden="true" />
               <div className="polaroid-frame">
-                <div className="polaroid-photo sample-photo" />
+                <img
+                  className="polaroid-photo sample-photo"
+                  src={item.image}
+                  alt={item.title}
+                  width={800}
+                  height={800}
+                  loading="eager"
+                  decoding="async"
+                />
                 {item.claimed ? <span className="stamp">Claimed</span> : null}
               </div>
               <div className="polaroid-caption">

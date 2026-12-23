@@ -1,6 +1,30 @@
 import { DEFAULT_AMAZON_ASSOCIATE_TAG } from '../../netlify/lib/affiliate.mjs'
 import { amazonProductUrl } from './curated-gifts.mjs'
 
+const IMAGE_BY_ID = {
+  'soan-papdi': '/sample-items/soan-papdi.webp',
+  'parker-pen': '/sample-items/parker-pen.webp',
+  'photo-frames': '/sample-items/photo-frames.webp',
+  'milton-bottle': '/sample-items/milton-bottle.webp',
+  'nestasia-mug': '/sample-items/nestasia-mug.webp',
+  'diwali-box': '/sample-items/diwali-box.webp',
+  'lotus-diyas': '/sample-items/lotus-diyas.webp',
+  'brass-diya': '/sample-items/brass-diya.webp',
+  ganesha: '/sample-items/ganesha.webp',
+  doormat: '/sample-items/doormat.webp',
+  'power-bank': '/sample-items/power-bank.webp',
+  'laptop-stand': '/sample-items/laptop-stand.webp',
+  'desk-mat': '/sample-items/desk-mat.webp',
+  'silent-mouse': '/sample-items/silent-mouse.webp',
+  keyboard: '/sample-items/keyboard.webp',
+  'wedding-frames': '/sample-items/photo-frames.webp',
+  'wedding-ganesha': '/sample-items/ganesha.webp',
+}
+
+export function sampleItemImage(id) {
+  return IMAGE_BY_ID[id] || ''
+}
+
 function idea(entry) {
   return {
     id: entry.id,
@@ -11,6 +35,7 @@ function idea(entry) {
     occasion: entry.occasion,
     budget: entry.budget,
     store: 'amazon',
+    image: sampleItemImage(entry.id),
   }
 }
 
@@ -182,7 +207,7 @@ export function ideaToItem(gift, id) {
     id,
     title: gift.title,
     url: gift.url,
-    image: '',
+    image: gift.image || '',
     price: null,
     currency: 'INR',
     store: 'amazon',

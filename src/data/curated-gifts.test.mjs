@@ -25,6 +25,7 @@ test('curated gift lists are the three Amazon.in templates with tagged links and
       assert.equal(gift.url, `https://www.amazon.in/dp/${gift.asin}?tag=giftlink0e-21`)
       assert.equal('price' in gift, false)
       assert.equal('approx_price_inr' in gift, false)
+      assert.match(gift.image, /^\/sample-items\/[a-z0-9-]+\.webp$/)
       asins.push(gift.asin)
     }
   }
@@ -46,6 +47,7 @@ test('curated templates start a wishlist without static INR prices', () => {
     assert.equal(item.price, null)
     assert.equal(item.store, 'amazon')
     assert.equal(item.currency, 'INR')
+    assert.match(item.image, /^\/sample-items\/[a-z0-9-]+\.webp$/)
   }
 })
 

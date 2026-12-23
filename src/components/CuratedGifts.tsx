@@ -31,6 +31,15 @@ export default function CuratedGifts({
             <div className="curated-products">
               {list.gifts.map((gift) => (
                 <article className="curated-product" key={gift.asin}>
+                  <img
+                    className="curated-photo"
+                    src={gift.image}
+                    alt={gift.title}
+                    width={320}
+                    height={240}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <p className="item-store">Amazon.in</p>
                   <strong>{gift.title}</strong>
                   <p className="meta">{gift.why}</p>

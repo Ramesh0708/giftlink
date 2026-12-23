@@ -7,6 +7,21 @@ export function amazonProductUrl(asin) {
   return `https://www.amazon.in/dp/${asin}?tag=${DEFAULT_AMAZON_ASSOCIATE_TAG}`
 }
 
+const IMAGE_BY_ASIN = {
+  B0B4S4N3PL: '/sample-items/milton-bottle.webp',
+  B00LZPR8WC: '/sample-items/parker-pen.webp',
+  B0CQK537RQ: '/sample-items/power-bank.webp',
+  B0C74JHR4X: '/sample-items/nestasia-mug.webp',
+  B0FT3XNZZ9: '/sample-items/brass-diya.webp',
+  B0CYLT66J2: '/sample-items/ganesha.webp',
+  B092ZM98RD: '/sample-items/doormat.webp',
+  B08GCZ1PGZ: '/sample-items/photo-frames.webp',
+  B00EU6TXC6: '/sample-items/laptop-stand.webp',
+  B08WPT56PG: '/sample-items/desk-mat.webp',
+  B01M72LILF: '/sample-items/silent-mouse.webp',
+  B09MQZY875: '/sample-items/keyboard.webp',
+}
+
 function gift(entry) {
   return {
     title: entry.title,
@@ -14,6 +29,7 @@ function gift(entry) {
     url: amazonProductUrl(entry.asin),
     why: entry.why,
     rating: entry.rating,
+    image: IMAGE_BY_ASIN[entry.asin] || '',
   }
 }
 
@@ -150,7 +166,7 @@ function toItem(entry, id) {
     id,
     title: entry.title,
     url: entry.url,
-    image: '',
+    image: entry.image || '',
     price: null,
     currency: 'INR',
     store: 'amazon',
