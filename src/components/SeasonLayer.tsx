@@ -1,14 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { resolveSeason, seasonCopy } from '../lib/season.mjs'
-import {
-  ChristmasLights,
-  ChristmasTree,
-  HollyGarland,
-  NewYearFireworks,
-  SantaClaus,
-  YearBadge,
-} from './SeasonArt'
+import { ChristmasLights } from './SeasonArt'
 
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -24,8 +17,10 @@ export function useSeason() {
 
 export default function SeasonLayer() {
   const season = useSeason()
+  const location = useLocation()
   const copy = seasonCopy(season)
   const [motion, setMotion] = useState(false)
+  const onHome = location.pathname === '/'
 
   useEffect(() => {
     document.documentElement.dataset.season = season
@@ -61,31 +56,7 @@ export default function SeasonLayer() {
           ))}
         </div>
       ) : null}
-      {season === 'christmas' ? (
-        <section className="season-scene season-scene-christmas" aria-label="Christmas scene">
-          <SantaClaus />
-          <div className="season-scene-copy">
-            <HollyGarland />
-            <p className="eyebrow">Merry Christmas</p>
-            <strong>Santa and the tree are here</strong>
-            <p>Secret Santa week, warm lights, and a list friends can actually use.</p>
-          </div>
-          <ChristmasTree />
-        </section>
-      ) : null}
-      {season === 'newyear' ? (
-        <section className="season-scene season-scene-newyear" aria-label="New Year 2027 scene">
-          <NewYearFireworks />
-          <div className="season-scene-copy">
-            <p className="eyebrow">New Year 2027</p>
-            <YearBadge />
-            <strong>Hello 2027</strong>
-            <p>Fireworks, gold sparkles, and a fresh list for the year ahead.</p>
-          </div>
-          <NewYearFireworks flip />
-        </section>
-      ) : null}
-      {copy ? (
+      {copy && !onHome ? (
         <aside className={`season-banner season-banner-${season}`}>
           <div>
             <p className="eyebrow">{copy.kicker}</p>

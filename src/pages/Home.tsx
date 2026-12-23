@@ -14,6 +14,21 @@ import { storeMeta } from '../data/stores'
 import { useRegion } from '../lib/region-context'
 import { loadAllLists } from '../lib/storage'
 
+const FESTIVE_HERO = {
+  christmas: {
+    src: '/themes/christmas-hero-3d.jpg',
+    alt: 'Santa holding a gold gift beside a glowing Christmas tree and wrapped presents',
+    eyebrow: 'Merry Christmas',
+    lede: 'Secret Santa week, warm lights, and a list friends can actually use.',
+  },
+  newyear: {
+    src: '/themes/newyear-hero-3d.jpg',
+    alt: 'Luxury wrapped gifts, gold ribbons, stars, and fireworks for New Year 2027',
+    eyebrow: 'New Year 2027',
+    lede: 'Fireworks, gold sparkles, and a fresh list for the year ahead.',
+  },
+} as const
+
 export default function Home() {
   const { experience } = useRegion()
   const location = useLocation()
@@ -24,6 +39,7 @@ export default function Home() {
 
   const featured = experience.storeIds.map((id) => storeMeta(id))
   const banner = occasionBanner(experience.id)
+  const festive = season === 'christmas' || season === 'newyear' ? FESTIVE_HERO[season] : null
 
   return (
     <>
@@ -35,9 +51,10 @@ export default function Home() {
           <Link to="/new?item=1">{banner.cta}</Link>
         </aside>
       ) : null}
-      <section className="hero">
-        <div>
-          <p className="eyebrow">{HOME_EYEBROW}</p>
+      <section className={festive ? `hero hero-festive hero-festive-${season}` : 'hero'}>
+        <div className="hero-copy">
+          {season === 'newyear' ? <span className="hero-year-badge">2027</span> : null}
+          <p className="eyebrow">{festive ? festive.eyebrow : HOME_EYEBROW}</p>
           <h1>{HOME_H1}</h1>
           <p className="hero-actions">
             <Link className="btn btn-primary hero-cta" to="/new?item=1" onClick={() => track('add_first')}>
@@ -65,29 +82,41 @@ export default function Home() {
               </>
             ) : null}
           </p>
-          <p className="lede">{experience.lede}</p>
+          <p className="lede">{festive ? festive.lede : experience.lede}</p>
         </div>
-        <div className="hero-card" aria-hidden="true">
-          {experience.heroGifts.map((gift) => (
-            <div className="hero-item" key={gift.title}>
-              <img
-                className="thumb"
-                src={displayPhoto(gift.photo, 'thumb')}
-                alt=""
-                width={160}
-                height={160}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-              />
-              <div>
-                <strong>{gift.title}</strong>
-                <div className="item-store">{gift.store}</div>
+        {festive ? (
+          <img
+            className="hero-festive-art"
+            src={festive.src}
+            alt={festive.alt}
+            width={1280}
+            height={720}
+            decoding="async"
+            fetchPriority="high"
+          />
+        ) : (
+          <div className="hero-card" aria-hidden="true">
+            {experience.heroGifts.map((gift) => (
+              <div className="hero-item" key={gift.title}>
+                <img
+                  className="thumb"
+                  src={displayPhoto(gift.photo, 'thumb')}
+                  alt=""
+                  width={160}
+                  height={160}
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                />
+                <div>
+                  <strong>{gift.title}</strong>
+                  <div className="item-store">{gift.store}</div>
+                </div>
+                <span className={gift.taken ? 'pill taken' : 'pill'}>{gift.pill}</span>
               </div>
-              <span className={gift.taken ? 'pill taken' : 'pill'}>{gift.pill}</span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
       </div>
 
