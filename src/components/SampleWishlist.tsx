@@ -54,7 +54,7 @@ export default function SampleWishlist() {
                   alt={item.title}
                   width={800}
                   height={800}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                 />
                 {item.claimed ? <span className="stamp">Claimed</span> : null}

@@ -142,30 +142,65 @@ export function NewYearFireworks({ flip = false }: { flip?: boolean }) {
       aria-label="Gold fireworks"
     >
       <g className="firework firework-a">
-        <circle cx="78" cy="72" r="5" fill="#f0c14b" />
-        {Array.from({ length: 12 }, (_, index) => {
-          const angle = (index * Math.PI) / 6
-          const x2 = 78 + Math.cos(angle) * 42
-          const y2 = 72 + Math.sin(angle) * 42
-          return <line key={index} x1="78" y1="72" x2={x2} y2={y2} stroke="#e8c36a" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="86" cy="78" r="7" fill="#f0c14b" />
+        {Array.from({ length: 16 }, (_, index) => {
+          const angle = (index * Math.PI) / 8
+          const inner = 12
+          const outer = index % 2 === 0 ? 58 : 44
+          return (
+            <g key={index}>
+              <line
+                x1={86 + Math.cos(angle) * inner}
+                y1={78 + Math.sin(angle) * inner}
+                x2={86 + Math.cos(angle) * outer}
+                y2={78 + Math.sin(angle) * outer}
+                stroke="#e8c36a"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <circle cx={86 + Math.cos(angle) * outer} cy={78 + Math.sin(angle) * outer} r="3.2" fill="#f6e2a8" />
+            </g>
+          )
         })}
       </g>
       <g className="firework firework-b">
-        <circle cx="150" cy="108" r="4" fill="#f4efe4" />
-        {Array.from({ length: 10 }, (_, index) => {
-          const angle = (index * Math.PI) / 5
-          const x2 = 150 + Math.cos(angle) * 30
-          const y2 = 108 + Math.sin(angle) * 30
-          return <line key={index} x1="150" y1="108" x2={x2} y2={y2} stroke="#c4a46b" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="158" cy="128" r="5.5" fill="#fff4c8" />
+        {Array.from({ length: 12 }, (_, index) => {
+          const angle = (index * Math.PI) / 6 + 0.2
+          const outer = 36
+          return (
+            <g key={index}>
+              <line
+                x1={158 + Math.cos(angle) * 10}
+                y1={128 + Math.sin(angle) * 10}
+                x2={158 + Math.cos(angle) * outer}
+                y2={128 + Math.sin(angle) * outer}
+                stroke="#c4a46b"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx={158 + Math.cos(angle) * outer} cy={128 + Math.sin(angle) * outer} r="2.6" fill="#f0c14b" />
+            </g>
+          )
         })}
       </g>
       <g className="firework firework-c">
-        <circle cx="108" cy="150" r="3.5" fill="#f0c14b" />
-        {Array.from({ length: 8 }, (_, index) => {
-          const angle = (index * Math.PI) / 4 + 0.3
-          const x2 = 108 + Math.cos(angle) * 22
-          const y2 = 150 + Math.sin(angle) * 22
-          return <line key={index} x1="108" y1="150" x2={x2} y2={y2} stroke="#f6e2a8" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="70" cy="162" r="4.5" fill="#f0c14b" />
+        {Array.from({ length: 10 }, (_, index) => {
+          const angle = (index * Math.PI) / 5 + 0.3
+          const outer = 26
+          return (
+            <line
+              key={index}
+              x1={70 + Math.cos(angle) * 8}
+              y1={162 + Math.sin(angle) * 8}
+              x2={70 + Math.cos(angle) * outer}
+              y2={162 + Math.sin(angle) * outer}
+              stroke="#f6e2a8"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          )
         })}
       </g>
     </svg>

@@ -1045,6 +1045,7 @@ body:has(.desk) {
 .polaroid-photo {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   background:
@@ -1555,9 +1556,11 @@ html[data-season="newyear"] body {
   gap: 18px;
 }
 .sample-photo {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
   background:
     linear-gradient(135deg, #f6e2c8, #f3d5d8);
-  object-fit: cover;
 }
 .idea-pick-photo,
 .curated-photo {
@@ -1666,7 +1669,7 @@ html[data-season="newyear"] body {
 .item-card[draggable="true"] { cursor: grab; }
 
 @media (max-width: 840px) {
-  .season-scene { grid-template-columns: 92px 1fr 104px; gap: 6px; padding: 8px 8px 10px; margin-top: 8px; }
+  .season-scene { grid-template-columns: 108px 1fr 118px; gap: 6px; padding: 8px 8px 10px; margin-top: 8px; }
   .season-scene-copy strong { font-size: 1.05rem; }
   .season-scene-copy p:last-child { display: none; }
   .season-year { width: min(160px, 100%); }
