@@ -80,6 +80,15 @@ export default function GiftIdeasDrawer({
           <div className="ideas-list">
             {ideas.map((gift) => (
               <article className="idea-pick" key={gift.id}>
+                <img
+                  className="idea-pick-photo"
+                  src={gift.image}
+                  alt=""
+                  width={88}
+                  height={88}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div>
                   <p className="item-store">Amazon.in · {GIFT_BUDGETS.find((entry) => entry.id === gift.budget)?.label}</p>
                   <strong>{gift.title}</strong>

@@ -109,6 +109,7 @@ declare module '*.mjs' {
       url: string
       why: string
       rating: number
+      image: string
     }[]
   }[]
   export function curatedListForSample(sample?: string | null): {
@@ -126,13 +127,14 @@ declare module '*.mjs' {
       url: string
       why: string
       rating: number
+      image: string
     }[]
   } | null
   export function curatedListForOccasion(occasion?: string | null): {
     id: string
     sample: string
     title: string
-    gifts: { title: string; asin: string; url: string; why: string; rating: number }[]
+    gifts: { title: string; asin: string; url: string; why: string; rating: number; image: string }[]
   } | null
   export function curatedSampleItems(
     sample: string,
@@ -203,9 +205,11 @@ declare module '*.mjs' {
     occasion: string
     budget: string
     store: 'amazon'
+    image: string
   }[]
+  export function sampleItemImage(id: string): string
   export function ideaToItem(
-    gift: { title: string; url: string; why: string; occasion: string },
+    gift: { title: string; url: string; why: string; occasion: string; image?: string; budget?: string },
     id: string,
   ): {
     id: string

@@ -1384,6 +1384,66 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
   .nav { border-radius: 22px; align-items: flex-start; }
 }
 
+.season-lights {
+  height: 42px;
+  margin: 8px -4px 0;
+  pointer-events: none;
+}
+.season-lights svg { width: 100%; height: 100%; display: block; }
+.season-lights-newyear {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 8px 4px;
+}
+.season-lights-newyear span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f0c14b;
+  box-shadow: 0 0 10px #f0c14b;
+}
+.season-scene {
+  display: grid;
+  grid-template-columns: 150px 1fr 170px;
+  gap: 12px;
+  align-items: end;
+  margin-top: 10px;
+  padding: 10px 16px 12px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #d7c39a;
+  box-shadow: var(--shadow);
+}
+.season-scene-christmas {
+  background:
+    radial-gradient(180px 90px at 12% 100%, rgba(196, 39, 45, 0.16), transparent 70%),
+    radial-gradient(200px 110px at 90% 100%, rgba(31, 107, 69, 0.18), transparent 72%),
+    linear-gradient(180deg, #fff8ee, #f3efe4 58%, #e7f0e4);
+}
+.season-scene-newyear {
+  background:
+    radial-gradient(220px 120px at 8% 20%, rgba(240, 193, 75, 0.28), transparent 70%),
+    radial-gradient(220px 120px at 92% 18%, rgba(196, 164, 107, 0.24), transparent 70%),
+    linear-gradient(180deg, #fff8ee, #f8edd4 60%, #f3e3c4);
+  align-items: center;
+}
+.season-scene-copy {
+  text-align: center;
+  padding-bottom: 8px;
+}
+.season-scene-copy strong {
+  display: block;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.season-scene-copy p { margin: 6px 0 0; color: var(--muted); }
+.season-holly { width: min(220px, 100%); height: 28px; margin: 0 auto 4px; }
+.season-santa, .season-tree { width: 100%; height: auto; display: block; }
+.season-fireworks { width: 100%; height: auto; display: block; }
+.season-fireworks.is-flip { transform: scaleX(-1); }
+.season-year { width: min(200px, 100%); height: auto; margin: 0 auto 6px; display: block; }
 .season-banner {
   display: flex;
   flex-wrap: wrap;
@@ -1424,7 +1484,7 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
 .season-fx span {
   position: absolute;
   top: -12px;
-  left: calc((var(--i) * 7%) + 3%);
+  left: calc((var(--i) * 4.4%) + 2%);
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -1432,7 +1492,14 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
   animation: season-fall 11s linear infinite;
   animation-delay: calc(var(--i) * -0.7s);
 }
-.season-fx-christmas span { background: #f6efe4; box-shadow: 0 0 0 1px rgba(196, 164, 107, 0.35); }
+.season-fx-christmas span {
+  width: 11px;
+  height: 11px;
+  opacity: 0.88;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(139, 41, 66, 0.16);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
 .season-fx-newyear span {
   width: 6px;
   height: 6px;
@@ -1440,23 +1507,37 @@ body:has(.desk[data-theme="santa"]) { background-color: #f3f7fb; }
   animation-name: season-spark;
 }
 @keyframes season-fall {
-  to { transform: translateY(110vh); }
+  to { transform: translateY(110vh) rotate(40deg); }
 }
+@keyframes season-twinkle {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes season-burst {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.season-bulb { animation: season-twinkle 1.8s ease-in-out infinite; transform-origin: center; }
+.tree-ornament { animation: season-twinkle 2.2s ease-in-out infinite; }
+.tree-lights { animation: season-twinkle 2.6s ease-in-out infinite; }
+.firework { transform-origin: center; animation: season-burst 2.4s ease-in-out infinite; }
+.firework-b { animation-delay: 0.4s; }
+.firework-c { animation-delay: 0.8s; }
 @keyframes season-spark {
   0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); }
   50% { opacity: 0.7; transform: translateY(40vh) scale(1.1); }
 }
 html[data-season="christmas"] body {
   background:
-    radial-gradient(900px 380px at 8% -8%, #e7f0e4 0%, transparent 46%),
-    radial-gradient(800px 360px at 100% 0%, #f3d0d6 0%, transparent 44%),
-    var(--bg);
+    radial-gradient(900px 380px at 8% -8%, #dcead8 0%, transparent 46%),
+    radial-gradient(800px 360px at 100% 0%, #f0c9cf 0%, transparent 44%),
+    #f6efe4;
 }
 html[data-season="newyear"] body {
   background:
     radial-gradient(900px 380px at 12% -10%, #f8e7c4 0%, transparent 48%),
     radial-gradient(800px 360px at 100% 0%, #f3d0d6 0%, transparent 44%),
-    var(--bg);
+    #f7f0e2;
 }
 
 .sample-demo-card {
@@ -1476,7 +1557,25 @@ html[data-season="newyear"] body {
 .sample-photo {
   background:
     linear-gradient(135deg, #f6e2c8, #f3d5d8);
+  object-fit: cover;
 }
+.idea-pick-photo,
+.curated-photo {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #efe3d4;
+  flex: 0 0 auto;
+}
+.curated-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+}
+.idea-pick { align-items: center; }
+.idea-pick > div { flex: 1; min-width: 0; }
 .sample-actions { margin-top: 4px; }
 .my-list { align-items: flex-start; }
 .my-list:hover { transform: none; }
@@ -1566,7 +1665,16 @@ html[data-season="newyear"] body {
 .check-row input { width: auto; }
 .item-card[draggable="true"] { cursor: grab; }
 
+@media (max-width: 840px) {
+  .season-scene { grid-template-columns: 92px 1fr 104px; gap: 6px; padding: 8px 8px 10px; margin-top: 8px; }
+  .season-scene-copy strong { font-size: 1.05rem; }
+  .season-scene-copy p:last-child { display: none; }
+  .season-year { width: min(160px, 100%); }
+  .season-lights { height: 34px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .season-fx { display: none; }
   .season-fx span { animation: none; }
+  .season-bulb, .tree-ornament, .tree-lights, .firework { animation: none; }
 }
